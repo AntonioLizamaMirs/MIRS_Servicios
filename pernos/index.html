@@ -229,11 +229,11 @@ body.det .reloj-c .estado{background:var(--rojo);color:#fff}
 .giro-bar button{width:52px;height:52px;border-radius:14px;border:1px solid var(--linea);background:#fff;font-size:26px;font-weight:700}
 .prog{height:8px;border-radius:5px;background:#E5E7E4;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;background:var(--verde)}
-.mapa{display:grid;grid-template-columns:24px repeat(5,minmax(0,1fr)) 8px repeat(4,minmax(0,1fr));gap:10px 3px;align-items:center;margin:0 -4px}
+.mapa{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr)) 8px repeat(4,minmax(0,1fr));gap:10px 3px;align-items:center;margin:0 -4px}
 .mapa .mh{font-size:12.5px;font-weight:800;color:var(--naranjo);text-align:center}
 .mapa .mr{font-size:10.5px;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.3px;text-align:center;grid-column:span 5}
 .mapa .mr.d{grid-column:span 4}
-.mapa .fl{font-size:16px;font-weight:800;color:var(--naranjo)}
+.mapa .fl{font-size:14px;font-weight:800;color:var(--naranjo);white-space:nowrap;letter-spacing:-.3px}
 .mapa .sep{height:100%;border-left:2px dashed #C6C9C5;margin-left:4px}
 .pp{aspect-ratio:1;width:100%;max-width:54px;justify-self:center;border-radius:50%;border:3px solid #B8BCB7;background:#fff;font-size:clamp(10px,2.9vw,14px);font-weight:800;color:#444;display:flex;align-items:center;justify-content:center;position:relative;padding:0}
 .pp.limpio{border-color:var(--verde);background:var(--verdeBg);color:var(--verdeTx)}
@@ -324,6 +324,24 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--barra);b
 .ini .rej{grid-template-columns:1.6fr 1fr;gap:8px}
 .ini-chip{display:block;width:100%;margin-top:12px;border:1px dashed var(--barra);background:#FFF8EC;border-radius:10px;padding:9px 12px;font-size:13.5px;text-align:left;color:#5A3A00}
 .ini-chip b{color:#000}
+.pp.na{background:#EDEDED;color:#9A9A9A;border:1.5px dashed #C4C4C4;text-decoration:line-through}
+.na-chips{display:flex;flex-wrap:wrap;gap:6px}
+.na-chips button{min-width:52px;height:40px;border:1.5px solid var(--linea);background:#fff;border-radius:10px;font-weight:700;font-size:14px}
+.na-chips button.on{background:#555;border-color:#555;color:#fff;text-decoration:line-through}
+.cfg-filas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cfg-filas label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--gris);font-weight:600}
+.cfg-filas input,.cfg-lado input[type=text]{height:48px;border:1.5px solid var(--linea);border-radius:12px;padding:0 12px;font-size:16px;background:#fff;width:100%}
+.cfg-ext{margin-top:12px;font-size:13.5px;background:#F4F4F4;border-radius:10px;padding:10px 12px}
+.cfg-ext div{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}
+.cfg-ext button{border:0;background:none;color:var(--naranjo);font-weight:700;font-size:13.5px}
+.cfg-mant{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px}
+.cfg-mant b{display:block;font-size:15.5px}.cfg-mant small{color:var(--gris);font-size:13px}
+.ext-rep{border-left:0;background:#F4F4F4;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:8px}
+.dock-sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.dock-sec button[hidden]{display:none}
+.dock-sec button{min-height:52px;border-radius:14px;font-weight:800;font-size:16px;border:2px solid #111;background:#fff;color:#111}
+.dock-sec button.can{border-color:#C62828;color:#C62828}
+.dock-sec button.pau.on{background:#111;color:#fff}
 .cfg-aviso{background:#FFF4E5;border:2px solid #F0B27A;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .cfg-aviso b{font-size:16px}.cfg-aviso p{margin:0;font-size:14px;color:#4A4F52;line-height:1.45}
 .cfg-aviso ul{margin:0;padding-left:18px;font-size:14px;color:#4A4F52;line-height:1.5}
@@ -342,7 +360,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--barra);b
 .cfg-lado .campo{margin-top:12px}
 .cfg-lado select{width:100%;height:48px;border:1.5px solid var(--linea);border-radius:12px;padding:0 12px;font-size:16px;background:#fff}
 .cfg-ini{display:grid;grid-template-columns:1fr 120px;gap:8px}
-.cfg-pie{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.cfg-pie .btn{flex:1}
+.cfg-pie{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.cfg-pie .btn{flex:1 1 40%;white-space:nowrap}.cfg-pie .btn.pri{flex-basis:100%}
 .tabbar .badge.alerta{background:#D93025}
 @media (min-width:1000px){ #cfgPanel .cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start} #cfgPanel .cfg-grid .tarjeta{margin:0} }
 /* Reporte de gestión visual */
@@ -615,6 +633,7 @@ body.pdfmode .reloj,body.pdfmode .crono{display:none}
     <div class="fin-dos" id="cFin" hidden><button class="big okr" id="bOkR">✓ OK ROBOT<small>Guardar perno</small></button><button class="big man" id="bMan">✋ MANUAL<small>Guardar perno</small></button></div>
     <button class="big" id="bMain">▶ INICIAR<small>Al tomar el perno</small></button>
     <button class="btn-ev" id="bEvento">⚠ Registrar evento</button>
+    <div class="dock-sec" id="cSec" hidden><button class="pau" id="bPausa">⏸ PAUSAR</button><button class="can" id="bCancelar">✕ CANCELAR</button></div>
   </div>
 </div>
 
@@ -697,8 +716,8 @@ const vibrar = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e
 function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2800); }
 
 /* ---------- Secuencia (desde CONFIG) ---------- */
-function secuencia(){
-  const out = [], filas = [...CONFIG.filas]; if (CONFIG.ordenFilas === 'desc') filas.reverse();
+function secuencia(fs){
+  const out = [], filas = [...(fs && fs.length ? fs : CONFIG.filas)]; if (CONFIG.ordenFilas === 'desc') filas.reverse();
   filas.forEach((f, fi) => {
     let l = []; CONFIG.revestimientos.forEach(b => b.pernos.forEach(p => l.push({ fila:f, perno:p, rev:b.nombre })));
     if (CONFIG.ordenPernos === 'der-izq' || (CONFIG.ordenPernos === 'zigzag' && fi % 2)) l.reverse();
@@ -706,10 +725,21 @@ function secuencia(){
   });
   return out.map((x, i) => ({ ...x, seq:i+1, pos:x.fila+'-'+x.perno }));
 }
-const SEQ_BASE = secuencia();
-const POS_IDX = {}; SEQ_BASE.forEach((x, i) => POS_IDX[x.pos] = i);
+let FILAS = [...CONFIG.filas], SEQ_BASE = secuencia(), POS_IDX = {}, NA = new Set();
+SEQ_BASE.forEach((x, i) => POS_IDX[x.pos] = i);
 let SEQ = SEQ_BASE;
-function aplicarInicio(){ const k = turno && turno.inicio ? SEQ_BASE.findIndex(x => x.pos === turno.inicio) : 0; SEQ = (k > 0 ? [...SEQ_BASE.slice(k), ...SEQ_BASE.slice(0, k)] : SEQ_BASE).map((x, i) => ({ ...x, seq:i+1 })); }
+const PERNOS_ORD = CONFIG.revestimientos.flatMap(b => b.pernos);
+const posKey = p => { const [f, pr] = String(p || '').split('-'); return (parseInt(String(f).replace(/\D/g, ''), 10) || 0) * 100 + (PERNOS_ORD.indexOf(pr) + 1); };
+const giroTxt = g => Number(g) === 0 ? 'Posicionamiento' : 'Giro ' + g;
+const giroCorto = g => Number(g) === 0 ? 'Pos.' : 'G' + g;
+function rehacerSeq(fs){ FILAS = fs && fs.length ? [...fs] : [...CONFIG.filas]; SEQ_BASE = secuencia(FILAS); POS_IDX = {}; SEQ_BASE.forEach((x, i) => POS_IDX[x.pos] = i); }
+function aplicarInicio(){
+  rehacerSeq(turno && turno.filas); NA = new Set((turno && turno.na) || []);
+  const base = SEQ_BASE.filter(x => !NA.has(x.perno) && !NA.has(x.pos));
+  const k = turno && turno.inicio ? base.findIndex(x => x.pos === turno.inicio) : 0;
+  SEQ = (k > 0 ? [...base.slice(k), ...base.slice(0, k)] : base).map((x, i) => ({ ...x, seq:i+1 }));
+  if (!SEQ.length) SEQ = SEQ_BASE.map((x, i) => ({ ...x, seq:i+1 }));
+}
 const LADOS = CONFIG.lados && CONFIG.lados.length ? CONFIG.lados : ['Lado 1'];
 const ladoDe = r => r.lado || LADOS[0];
 const SECT = CONFIG.sectores && CONFIG.sectores.length ? CONFIG.sectores : [{ nombre:'Cilindro', corto:'Cilindro' }];
@@ -766,7 +796,7 @@ function itemActual(){ return act ? act : SEQ[turno.idx] || SEQ[0]; }
 function renderCrono(){
   const it = itemActual(), est = estadoGiro(turno.giro);
   $('#cPos').innerHTML = `<em>${esc(it.fila)}</em>-${esc(it.perno)}`;
-  $('#cSub').textContent = `${act ? ladoDe(act) : turno.lado} · ${sCorto(act ? sectorDe(act) : turno.sector)} · Giro ${act ? act.giro : turno.giro}`;
+  $('#cSub').textContent = `${act ? ladoDe(act) : turno.lado} · ${sCorto(act ? sectorDe(act) : turno.sector)} · ${giroTxt(act ? act.giro : turno.giro)}`;
   $('#bCerrar').textContent = act ? '⋯ Más' : '☰ Mapa';
   // pasos
   const nombres = ['Toma', ...CONFIG.hitos, 'Fin'];
@@ -798,6 +828,7 @@ function renderCrono(){
   else { fin = true; m.hidden = true; est2 = 'En montaje'; ayuda = '¿Cómo quedó? Toca OK ROBOT o MANUAL'; }
   $('#cFin').hidden = !fin;
   $('#bEvento').hidden = !act || !!act.det;
+  $('#cSec').hidden = !act; if (act){ const ep = act.det && act.eventos[act.det.i] && act.eventos[act.det.i].pausa; const bp = $('#bPausa'); bp.hidden = !!act.det; bp.classList.toggle('on', !!ep); bp.textContent = ep ? '▶ REANUDAR' : '⏸ PAUSAR'; }
   $('#cEstado').textContent = est2; $('#cAyuda').textContent = ayuda;
   tick();
 }
@@ -823,7 +854,7 @@ function iniciar(forzar){
   if (!puedeReg()){ avisoSolo(); return; }
   if (!listoReg()){ avisoCfg(); if (cronoAbierto) cerrarCrono(); return; }
   if (usaMant() && mantListo && !mantActiva()){ toast(esLider() ? 'Primero abre la mantención (arriba en Pernos o en Historial)' : 'El líder aún no abre la mantención'); if (cronoAbierto) cerrarCrono(); return; }
-  const occ = (forzar || usaCfg()) ? null : ladoOcupadoPor(turno.lado);
+  const occ = forzar ? null : ladoOcupadoPor(turno.lado);
   if (occ){ hojaOcupado(occ); return; }
   const ya = estadoGiro(turno.giro)[it.pos];
   act = { id:uid(), sector:turno.sector || SECT[0].nombre, lado:turno.lado || LADOS[0], giro:turno.giro, fila:it.fila, perno:it.perno, rev:it.rev, pos:it.pos, seq:it.seq, t_toma:Date.now(), hitos:[], eventos:[], det:null, reemplaza:reMedir || (ya ? ya.id : null), mant:(mantActiva() || {}).id || turno.mant || null };
@@ -839,6 +870,8 @@ $('#bMain').onclick = () => {
   if (act.hitos.length < CONFIG.hitos.length && !act.saltar){ act.hitos.push({ n:CONFIG.hitos[act.hitos.length], t:Date.now() }); vibrar(30); guardar(); render(); return; }
 };
 $('#bOkR').onclick = () => preguntarFin('OK');
+$('#bPausa').onclick = () => { if (!act) return; if (act.det){ if (act.eventos[act.det.i] && act.eventos[act.det.i].pausa) $('#bMain').click(); return; } pausar(); };
+$('#bCancelar').onclick = () => { if (!act) return; confirmar('¿Cancelar este perno?', `Se descarta el tiempo de ${act.pos}. No queda registro y vuelves al mapa.`, 'Sí, cancelar', () => { act = null; guardar(); cerrarCrono(); render(); toast('Perno cancelado'); }); };
 $('#bMan').onclick = () => preguntarFin('Manual');
 function pausar(){
   if (!act || act.det) return;
@@ -960,6 +993,7 @@ function guardarPerno(modo){
   const r = { id:act.id, campana:CONFIG.campana, equipo:CONFIG.equipo, fecha:turno.fecha, turno:turno.turno, grupo:turno.grupo, operador:turno.operador,
     mant:act.mant || null, sector:sectorDe(act), lado:ladoDe(act), giro:act.giro, fila:act.fila, perno:act.perno, rev:act.rev, pos:act.pos, seq:act.seq, t_toma:act.t_toma, t_fin:tFin, hitos:act.hitos, eventos:act.eventos,
     dur_s:Math.round(dur), det_s:Math.round(det), neto_s:Math.round(dur - det), modo, estado: limpio ? 'limpio' : 'con_eventos', obs:'', disp:DISP, synced:false, upd:Date.now() };
+  { const mm = act.mant && typeof MANT !== 'undefined' ? MANT.get(act.mant) : null; if (mm){ r.emmr = mm.emmr || ''; r.apern = mm.apern || ''; } if (turno.regPor) r.regPor = turno.regPor; }
   delete act.tFinPend; const antes = JSON.parse(JSON.stringify(act)), idxAntes = turno.idx, reemplazado = act.reemplaza ? recs.find(x => x.id === act.reemplaza) : null;
   if (reemplazado){ recs = recs.filter(x => x.id !== reemplazado.id); if (reemplazado.synced) borrados.push(reemplazado.id); }
   recs.push(r); act = null;
@@ -987,13 +1021,12 @@ function guardarPerno(modo){
 /* ---------- Pernos (mapa de la planilla) ---------- */
 function renderPernos(){
   const est = estadoGiro(turno.giro), hechos = SEQ.filter(x => est[x.pos]).length, sig = siguiente(turno.idx);
-  $('#pGiro').textContent = 'Giro ' + turno.giro;
+  $('#pGiro').textContent = giroTxt(turno.giro);
   $('#pProg').textContent = `${sCorto(turno.sector)} · ${turno.lado} · ${hechos}/${SEQ.length}`;
   $('#pBar').style.width = (hechos / SEQ.length * 100) + '%';
-  $('#pIni').innerHTML = `Inicio de secuencia: <b>${esc(turno.inicio || SEQ_BASE[0].pos)}</b> · ${usaCfg() ? (esSup() ? 'cambiar en Config.' : 'lo define el supervisor') : 'cambiar'}`;
+  $('#pIni').innerHTML = `Inicio de secuencia: <b>${esc(turno.inicio || SEQ_BASE[0].pos)}</b>${usaCfg() ? ` · filas ${esc(FILAS[0])}–${esc(FILAS[FILAS.length - 1])}${NA.size ? ' · ' + NA.size + ' no aplican' : ''} · ${esSup() ? 'cambiar en Config.' : 'lo define el supervisor'}` : ' · cambiar'}`;
   $('#gMenos').hidden = $('#gMas').hidden = usaCfg();
-  const vl = $('#pVerLado'); vl.hidden = !(usaCfg() && turno.ver);
-  if (!vl.hidden){ vl.innerHTML = LADOS.map(l => `<button data-l="${esc(l)}" class="${l === turno.lado ? 'on' : ''}">Ver ${esc(l)}</button>`).join(''); vl.querySelectorAll('button').forEach(b => b.onclick = () => { verLado = b.dataset.l; localStorage.setItem('mirsPernos.verLado', verLado); render(); }); }
+  pintarLados();
   const soloVer = usaCfg() && !act && !listoReg(), [bi, bd] = CONFIG.revestimientos, filaAct = act ? act.fila : (sig >= 0 && !soloVer ? SEQ[sig].fila : "");
   let h = `<span></span>${bi.pernos.map(p => `<span class="mh">${esc(p)}</span>`).join('')}<span></span>${bd.pernos.map(p => `<span class="mh">${esc(p)}</span>`).join('')}`;
   const celda = (f, p) => {
@@ -1002,15 +1035,16 @@ function renderPernos(){
     if (f === filaAct) cl += ' fa';
     if (act && Number(act.giro) === Number(turno.giro) && act.pos === pos) cl += ' curso';
     else if (r) cl += r.estado === 'limpio' ? ' limpio' : ' evento';
+    else if (NA.has(p) || NA.has(pos)) cl += ' na';
     else if (!act && !soloVer && sig >= 0 && SEQ[sig].pos === pos) cl += ' sig';
     return `<button class="${cl}" data-pos="${esc(pos)}" aria-label="${esc(pos)}${r ? ', registrado ' + fmt(r.dur_s) : ''}">${esc(p)}${r && r.modo === 'Manual' ? '<span class="m">M</span>' : ''}</button>`;
   };
-  [...CONFIG.filas].reverse().forEach(f => { h += `<span class="fl${f === filaAct ? ' fa' : ''}">${esc(f)}</span>${bi.pernos.map(p => celda(f, p)).join('')}<span class="sep"></span>${bd.pernos.map(p => celda(f, p)).join('')}`; });
+  [...FILAS].reverse().forEach(f => { h += `<span class="fl${f === filaAct ? ' fa' : ''}">${esc(f)}</span>${bi.pernos.map(p => celda(f, p)).join('')}<span class="sep"></span>${bd.pernos.map(p => celda(f, p)).join('')}`; });
   $('#mapa').innerHTML = h;
   // el otro lado del molino (lo registra otro teléfono)
   const otros = LADOS.filter(l => l !== turno.lado), otro = $('#otroLado');
   otro.hidden = !otros.length;
-  otro.innerHTML = otros.map(l => { const e2 = estadoGiro(turno.giro, l), oh = SEQ.filter(x => e2[x.pos]).length; return `<div class="ol-t"><b>${esc(l)} · giro ${turno.giro}</b><span>${oh} de ${SEQ.length}</span></div><div class="prog"><i style="width:${oh/SEQ.length*100}%;background:#9AA09C"></i></div>`; }).join('') + `<small>${usaCfg() ? otros.map(l => { const c = cfgDe(l); return c ? 'Registra ' + esc(c.regNombre || '—') : esc(l) + ': sin configurar'; }).join(' · ') : 'Lo registra el otro teléfono'}${compartido() ? ' · se actualiza solo' : ' · sin base compartida no se ve aquí'}.</small>`;
+  otro.innerHTML = otros.map(l => { const e2 = estadoGiro(turno.giro, l), oh = SEQ.filter(x => e2[x.pos]).length; return `<div class="ol-t"><b>${esc(l)} · giro ${turno.giro}</b><span>${oh} de ${SEQ.length}</span></div><div class="prog"><i style="width:${oh/SEQ.length*100}%;background:#9AA09C"></i></div>`; }).join('') + `<small>${usaCfg() ? otros.map(l => { const c = cfgDe(l); return c ? 'Registra ' + esc(c.regNombre || '—') + ' · ' + giroTxt(c.giro).toLowerCase() : esc(l) + ': sin configurar'; }).join(' · ') : 'Lo registra el otro teléfono'}${compartido() ? ' · se actualiza solo' : ' · sin base compartida no se ve aquí'}.</small>`;
   const bs = $('#bSig'); bs.hidden = false;
   if (act){ bs.innerHTML = `⏱ Volver al perno en curso · ${esc(act.pos)}`; bs.dataset.i = ''; }
   else if (sig < 0){ bs.innerHTML = `Giro ${turno.giro} completo en ${esc(turno.lado)} ✓ <small>Pasar al giro ${turno.giro + 1}</small>`; bs.dataset.i = 'giro'; }
@@ -1019,8 +1053,8 @@ function renderPernos(){
   if (usaCfg() && !act){
     const c = miCfg();
     if (!listoReg()){ bs.hidden = true; $('#bFinGiro').hidden = true; }
-    else if (sig < 0){ bs.innerHTML = `Giro ${turno.giro} completo en ${esc(turno.lado)} ✓ <small>se avisa al supervisor</small>`; bs.dataset.i = 'giro'; const k = c.lado + '|' + c.giro + '|' + (c.t || 0); if (!finAuto.has(k)){ finAuto.add(k); setTimeout(() => marcarFinGiro(true), 0); } }
-    else $('#bFinGiro').textContent = `⏭ Terminar giro ${turno.giro} y avisar al supervisor`;
+    else if (sig < 0){ bs.innerHTML = `${giroTxt(turno.giro)} completo en ${esc(turno.lado)} ✓ <small>se avisa al supervisor</small>`; bs.dataset.i = 'giro'; const k = c.lado + '|' + c.giro + '|' + (c.t || 0); if (!finAuto.has(k)){ finAuto.add(k); setTimeout(() => marcarFinGiro(true), 0); } }
+    else $('#bFinGiro').textContent = `⏭ Terminar ${giroTxt(turno.giro).toLowerCase()} y avisar al supervisor`;
   }
   pintarCfgAviso();
 }
@@ -1028,6 +1062,7 @@ $('#mapa').addEventListener('click', e => {
   const b = e.target.closest('.pp'); if (!b) return;
   if (act){ if (b.dataset.pos !== act.pos) toast('Termina o anula ' + act.pos + ' antes de elegir otro.'); abrirCrono(); return; }
   const ya = estadoGiro(turno.giro)[b.dataset.pos];
+  if (!ya && b.classList.contains('na')){ toast('Este perno no aplica en esta mantención'); return; }
   if (ya && usaCfg() && !listoReg()){ abrirRegistro(ya, false); return; }
   if (!puedeReg()){ avisoSolo(); return; }
   if (!listoReg()){ avisoCfg(); return; }
@@ -1052,7 +1087,7 @@ $('#bFinGiro').onclick = () => {
   if (usaCfg()){
     if (!listoReg()){ avisoCfg(); return; }
     const est = estadoGiro(turno.giro), faltan = SEQ.filter(x => !est[x.pos]).length;
-    confirmar(`¿Terminar el giro ${turno.giro}?`, (faltan ? `Quedan ${faltan} perno(s) sin registrar en ${sCorto(turno.sector)} · ${turno.lado}. Quedan como pendientes. ` : '') + `Se avisa al supervisor para que configure el giro ${turno.giro + 1}.`, 'Sí, terminar giro', marcarFinGiro);
+    confirmar(`¿Terminar ${giroTxt(turno.giro).toLowerCase()}?`, (faltan ? `Quedan ${faltan} perno(s) sin registrar en ${sCorto(turno.sector)} · ${turno.lado}. Quedan como pendientes. ` : '') + `Se avisa al supervisor para que configure el giro ${turno.giro + 1}.`, 'Sí, terminar', marcarFinGiro);
     return;
   }
   const est = estadoGiro(turno.giro), faltan = SEQ.filter(x => !est[x.pos]).length;
@@ -1087,7 +1122,7 @@ function renderReporte(){
   $('#fTodo').hidden = !filtro.fecha && !filtro.turno;
   const giros = [...new Set(recs.filter(r => r.campana === CONFIG.campana && (filtro.mant === '*' || mantDe(r) === filtro.mant) && (!filtro.fecha || r.fecha === filtro.fecha) && (!filtro.turno || r.turno === filtro.turno)).map(r => Number(r.giro)))].sort((a,b) => a-b);
   if (filtro.giro !== '' && !giros.includes(Number(filtro.giro))) filtro.giro = '';
-  $('#fGiro').innerHTML = '<option value="">Todos</option>' + giros.map(g => `<option value="${g}">Giro ${g}</option>`).join('');
+  $('#fGiro').innerHTML = '<option value="">Todos</option>' + giros.map(g => `<option value="${g}">${giroTxt(g)}</option>`).join('');
   $('#fGiro').value = filtro.giro; $('#fFecha').value = filtro.fecha;
   $$('#fTurno button').forEach(b => b.classList.toggle('on', b.dataset.t === filtro.turno));
   const d = datosRep(), evs = d.flatMap(r => r.eventos.filter(e => !e.pausa).map(e => ({ ...e, pos:r.pos, giro:r.giro, man:r.modo === 'Manual' })));
@@ -1095,13 +1130,17 @@ function renderReporte(){
   const titulo = filtro.fecha ? `${fechaTxt(filtro.fecha)} · ${filtro.turno ? 'Turno ' + filtro.turno : 'Ambos turnos'}` : (filtro.turno ? 'Toda la mantención · Turnos ' + filtro.turno : 'Toda la mantención');
   const gl = [...new Set(d.map(r => Number(r.giro)))].sort((a,b) => a-b);
   const ll = LADOS.filter(l => d.some(r => ladoDe(r) === l));
-  const ordenPos = (a, b) => Number(a.giro) - Number(b.giro) || (POS_IDX[a.pos] ?? 99) - (POS_IDX[b.pos] ?? 99) || a.t_toma - b.t_toma;
+  const ordenPos = (a, b) => Number(a.giro) - Number(b.giro) || posKey(a.pos) - posKey(b.pos) || a.t_toma - b.t_toma;
   const frentes = SECT.flatMap(x => LADOS.map(l => x.nombre + ' · ' + l)).filter(f => d.some(r => frenteDe(r) === f));
   const porLado = frentes.map(f => [f, d.filter(r => frenteDe(r) === f).sort(ordenPos)]);
   const ss = SECT.map(x => x.nombre).filter(n => d.some(r => sectorDe(r) === n));
-  const subt = (filtro.giro !== '' ? 'Giro ' + filtro.giro : (gl.length ? (gl.length > 1 ? 'Giros ' : 'Giro ') + gl.join(', ') : 'Todos los giros')) + (ss.length ? ' · ' + ss.join(', ') : '') + (ll.length ? ' · ' + ll.join(' y ') : '');
+  const subt = (filtro.giro !== '' ? giroTxt(filtro.giro) : (gl.length ? gl.map(giroTxt).join(', ') : 'Todos los giros')) + (ss.length ? ' · ' + ss.join(', ') : '') + (ll.length ? ' · ' + ll.join(' y ') : '');
   const grupos = [...new Set(d.map(r => r.grupo).filter(Boolean))].join(', '), ops = [...new Set(d.map(r => r.operador).filter(Boolean))].join(', ');
   let h = `<div class="print-head"><img src="${LOGO}" alt="MIRS"><div><h1>Reporte de montaje de pernos · ${esc(titulo)}</h1><small>${esc(usaMant() || filtro.mant !== '-' ? mNom : CONFIG.campana)} · ${esc(CONFIG.equipo)} · ${esc(subt)}</small></div><div class="meta">${grupos ? 'Grupo: ' + esc(grupos) + '<br>' : ''}${ops ? 'Registró: ' + esc(ops) + '<br>' : ''}Emitido: ${new Date().toLocaleString('es-CL')}</div></div>`;
+  const mSel = filtro.mant && filtro.mant !== '*' && filtro.mant !== '-' ? MANT.get(filtro.mant) : null;
+  if (mSel && (mSel.emmr || mSel.apern)) h += `<div class="tarjeta" style="padding:12px 16px;font-size:14.5px"><b>${esc(mSel.emmr || 'EMMR sin definir')}</b> · Apernadura ${esc((mSel.apern || 'sin definir').toLowerCase())}</div>`;
+  const exR = mSel ? externos(mSel.id).filter(x => filtro.giro === '' || Number(x.giro) === Number(filtro.giro)) : [];
+  if (exR.length) h += `<div class="tarjeta"><h2>Giros hechos por otra empresa <small>sin intervención MIRS</small></h2>${exR.map(x => `<div class="ext-rep"><b>${giroTxt(x.giro)} · ${esc(x.lado)}</b> · ${esc(sCorto(x.sector))}${x.empresa ? ' · ' + esc(x.empresa) : ''}<small style="display:block;color:var(--gris)">Marcado por ${esc(x.por || '—')} · ${fechaTxt(new Date(x.t).toISOString().slice(0, 10))}</small></div>`).join('')}</div>`;
   if (!d.length){ $('#reporte').innerHTML = h + '<div class="tarjeta"><div class="vacio">No hay pernos registrados en este turno todavía.<br>Al terminar el primer perno aparece aquí.</div></div>'; return; }
 
   const dur = d.map(r => r.dur_s), limp = d.filter(r => r.estado === 'limpio').length, man = d.filter(r => r.modo === 'Manual').length;
@@ -1153,9 +1192,11 @@ function renderReporte(){
   const [bi, bd] = CONFIG.revestimientos;
   const mapaGiro = ([g, lad, sec]) => {
     const est = {}; d.filter(r => Number(r.giro) === g && ladoDe(r) === lad && sectorDe(r) === sec).forEach(r => est[r.pos] = r);
-    const hechos = SEQ.filter(x => est[x.pos]).length;
-    let m = `<div class="mg"><div class="mg-t"><b>${esc(sCorto(sec))} · Giro ${g} · ${esc(lad)}</b><span>${hechos} de ${nSeq} pernos</span></div><div class="mapa mapa-rep"><span></span>${bi.pernos.map(p => `<span class="mh">${esc(p)}</span>`).join('')}<span></span>${bd.pernos.map(p => `<span class="mh">${esc(p)}</span>`).join('')}`;
-    [...CONFIG.filas].reverse().forEach(f => {
+    const hechos = Object.keys(est).length, actual = turno && Number(turno.giro) === g && turno.lado === lad && turno.sector === sec;
+    const fl = actual ? FILAS : ([...new Set(Object.values(est).map(r => r.fila).filter(Boolean))].sort((a, b) => posKey(a + '-') - posKey(b + '-')));
+    const filasM = fl.length ? fl : FILAS, totM = actual ? SEQ.length : filasM.length * PERNOS_ORD.length;
+    let m = `<div class="mg"><div class="mg-t"><b>${esc(sCorto(sec))} · ${giroTxt(g)} · ${esc(lad)}</b><span>${hechos} de ${totM} pernos</span></div><div class="mapa mapa-rep"><span></span>${bi.pernos.map(p => `<span class="mh">${esc(p)}</span>`).join('')}<span></span>${bd.pernos.map(p => `<span class="mh">${esc(p)}</span>`).join('')}`;
+    [...filasM].reverse().forEach(f => {
       const c = p => { const r = est[f+'-'+p]; return `<span class="pr ${r ? (r.estado === 'limpio' ? 'limpio' : 'evento') : ''}" title="${esc(f+'-'+p)}">${r ? mmss(r.dur_s) : ''}${r && r.modo === 'Manual' ? '<i>M</i>' : ''}</span>`; };
       m += `<span class="fl">${esc(f)}</span>${bi.pernos.map(c).join('')}<span class="sep"></span>${bd.pernos.map(c).join('')}`;
     });
@@ -1273,9 +1314,9 @@ $('#fPdf').onclick = async () => {
   finally{ b.disabled = false; b.textContent = txt; }
 };
 $('#fCsv').onclick = () => {
-  const cols = ['Mantención','Campaña','Fecha','Turno','Grupo','Registrador','Sector','Lado manto','Giro','Fila','Grupo de pernos','Perno','Posición','Secuencia','Hora toma','Hora fin','Total (s)','Detenido (s)','Neto (s)','Total (mm:ss)','Instalación','Estado','N° eventos','Eventos','Hitos','Observación'];
+  const cols = ['Mantención','EMMR','Apernadura','Campaña','Fecha','Turno','Grupo','Registrador','Sector','Lado manto','Giro','Fila','Grupo de pernos','Perno','Posición','Secuencia','Hora toma','Hora fin','Total (s)','Detenido (s)','Neto (s)','Total (mm:ss)','Instalación','Estado','N° eventos','Eventos','Hitos','Observación'];
   const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const filas = datosRep().map(r => [mantNombre(r.mant), r.campana, fechaTxt(r.fecha), r.turno, r.grupo, r.operador, sectorDe(r), ladoDe(r), r.giro, r.fila, r.rev, r.perno, r.pos, r.seq, new Date(r.t_toma).toLocaleTimeString('es-CL'), new Date(r.t_fin).toLocaleTimeString('es-CL'), r.dur_s, r.det_s, r.neto_s, fmt(r.dur_s), r.modo === 'Manual' ? 'Manual' : 'OK robot', r.estado === 'limpio' ? 'Montaje limpio' : 'Con eventos', r.eventos.filter(e => !e.pausa).length, r.eventos.map(e => e.tipo + (e.detuvo ? ` (det. ${fmt(e.det_s)})` : '') + (e.coment ? ': ' + e.coment : '')).join(' | '), r.hitos.map(x => x.n + ' +' + fmt((x.t - r.t_toma)/1000)).join(' | '), r.obs].map(q).join(';'));
+  const filas = datosRep().map(r => [mantNombre(r.mant), r.emmr || (MANT.get(r.mant) || {}).emmr || '', r.apern || (MANT.get(r.mant) || {}).apern || '', r.campana, fechaTxt(r.fecha), r.turno, r.grupo, r.operador, sectorDe(r), ladoDe(r), r.giro, r.fila, r.rev, r.perno, r.pos, r.seq, new Date(r.t_toma).toLocaleTimeString('es-CL'), new Date(r.t_fin).toLocaleTimeString('es-CL'), r.dur_s, r.det_s, r.neto_s, fmt(r.dur_s), r.modo === 'Manual' ? 'Manual' : 'OK robot', r.estado === 'limpio' ? 'Montaje limpio' : 'Con eventos', r.eventos.filter(e => !e.pausa).length, r.eventos.map(e => e.tipo + (e.detuvo ? ` (det. ${fmt(e.det_s)})` : '') + (e.coment ? ': ' + e.coment : '')).join(' | '), r.hitos.map(x => x.n + ' +' + fmt((x.t - r.t_toma)/1000)).join(' | '), r.obs].map(q).join(';'));
   descargar(`MIRS_pernos_${filtro.fecha || 'mantencion'}${filtro.turno ? '_' + filtro.turno : ''}.csv`, '\ufeff' + [cols.map(q).join(';'), ...filas].join('\r\n'));
 };
 $('#reporte').addEventListener('click', e => {
@@ -1306,7 +1347,7 @@ const SB_T = { pernos:'mirs_pernos', accesos:'mirs_accesos', mantenciones:'mirs_
 const SB_SEL = { pernos:'id,doc,disp,borrado,sv', accesos:'id,doc,estado,rol,lado,borrado,sv', mantenciones:'id,doc,estado,borrado,sv', config:'id,doc,reg,borrado,sv' };
 const SB_DOC = { pernos: x => ({ ...x.doc, disp:x.disp }), accesos: x => ({ ...x.doc, estado:x.estado, rol:x.rol, lado:x.lado }), mantenciones: x => ({ ...x.doc, estado:x.estado }), config: x => ({ ...x.doc, reg:x.reg }) };
 const SB_FILA = {
-  pernos: (id, d) => ({ id, mantencion:d.mant || null, fecha:d.fecha || null, turno:d.turno || null, lado:ladoDe(d), sector:sectorDe(d), giro:Number(d.giro) || null, pos:d.pos || null, modo:d.modo || null, estado:d.estado || null, dur_s:d.dur_s ?? null, det_s:d.det_s ?? null, neto_s:d.neto_s ?? null, operador:d.operador || null, doc:d, borrado:false }),
+  pernos: (id, d) => ({ id, mantencion:d.mant || null, fecha:d.fecha || null, turno:d.turno || null, lado:ladoDe(d), sector:sectorDe(d), giro:Number.isFinite(Number(d.giro)) && d.giro !== '' && d.giro != null ? Number(d.giro) : null, pos:d.pos || null, modo:d.modo || null, estado:d.estado || null, dur_s:d.dur_s ?? null, det_s:d.det_s ?? null, neto_s:d.neto_s ?? null, operador:d.operador || null, doc:d, borrado:false }),
   accesos: (id, d) => ({ id, estado:d.estado, rol:d.estado === 'pendiente' ? null : (d.rol || null), lado:d.estado === 'pendiente' ? null : (d.lado || null), doc:d, borrado:false }),
   mantenciones: (id, d) => ({ id, estado:d.estado || 'abierta', doc:d, borrado:false }),
   config: (id, d) => ({ id, reg:d.reg || null, doc:d, borrado:false })
@@ -1443,12 +1484,15 @@ function abrirMantencion(){
   abrir(`<h3>Abrir mantención</h3><div class="sub">Los pernos que se registren desde ahora quedan en esta mantención. Después configura en <b>Config.</b> quién registra cada lado.</div>
     <label class="campo full"><span>Nombre</span><input type="text" id="mtN" value="${esc('Cambio de revestimientos Molino SAG · ' + mes)}"></label>
     <label class="campo full" style="margin-top:10px"><span>Fecha de inicio</span><input type="date" id="mtF" value="${hoyISO()}"></label>
+    <label class="campo full" style="margin-top:10px"><span>EMMR</span><input type="text" id="mtE" placeholder="Ej: EMMR N°2 · Collahuasi" value="${esc(prev && prev.emmr || '')}"></label>
+    <div class="campo full" style="margin-top:10px"><span>Tipo de apernadura</span><div class="seg" id="mtA">${APERN.map(x => `<button data-v="${x}" class="${(prev && prev.apern || APERN[0]) === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
     ${prev ? `<p class="muted" style="font-size:13.5px;margin:10px 0 0">Se cerrará la mantención en curso: <b>${esc(prev.nombre)}</b>.</p>` : ''}
     <div class="pie-hoja"><button class="btn" data-x>Cancelar</button><button class="btn pri" id="mtOk">Abrir mantención</button></div>`);
   hoja.querySelector('[data-x]').onclick = cerrar;
+  $$('#mtA button').forEach(b => b.onclick = () => $$('#mtA button').forEach(x => x.classList.toggle('on', x === b)));
   $('#mtOk').onclick = async () => {
     const nombre = $('#mtN').value.trim(); if (!nombre){ toast('Escribe un nombre'); return; }
-    const yo = miAcc(), m = { nombre, inicio:$('#mtF').value || hoyISO(), estado:'abierta', t:Date.now(), creadaPor:yo ? yo.nombre : '' }, id = uid();
+    const yo = miAcc(), m = { nombre, inicio:$('#mtF').value || hoyISO(), emmr:$('#mtE').value.trim(), apern:($('#mtA button.on') || { dataset:{} }).dataset.v || APERN[0], estado:'abierta', t:Date.now(), creadaPor:yo ? yo.nombre : '' }, id = uid();
     cerrar();
     try{
       if (prev) await artDb.collection('mantenciones').doc(prev.id).set({ ...sinId(prev), estado:'cerrada', fin:hoyISO() });
@@ -1575,7 +1619,7 @@ function renderAcceso(){
   if (accAprobadoVer && a && a.estado === 'aprobado'){
     const ver = a.rol === 'Visualizador';
     box.innerHTML = cabAcc() + `<div class="acc-cu"><div class="acc-ok"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h1 style="text-align:center">${a.aprobadoPor && /maestro/.test(a.aprobadoPor) ? 'Líder registrado' : 'Acceso aprobado'}</h1><p style="text-align:center">${ver ? 'Este teléfono puede ver el avance, los reportes y el historial.' : SUPS.includes(a.rol) ? 'Ahora configura el registro: quién registra cada lado, el giro y dónde parte la secuencia.' : 'El supervisor te asigna el lado, el giro y dónde parte la secuencia. Cuando lo haga, te aparece listo para registrar.'}<br>No te lo volverá a pedir.</p>
+      <h1 style="text-align:center">${a.aprobadoPor && /maestro/.test(a.aprobadoPor) ? 'Líder registrado' : 'Acceso aprobado'}</h1><p style="text-align:center">${ver ? 'Este teléfono puede ver el avance, los reportes y el historial.' : SUPS.includes(a.rol) ? 'Ahora configura el registro: quién registra cada lado, el giro y dónde parte la secuencia.' : 'Elige el lado que vas a registrar. El supervisor define el giro, las filas y dónde parte la secuencia.'}<br>No te lo volverá a pedir.</p>
       <div class="acc-filas"><div>Nombre<b>${esc(a.nombre)}</b></div><div>Rol<b>${esc(ROLES[a.rol] || 'Operador')}</b></div>${a.turnoP ? `<div>Turno<b>${a.turnoP === 'Transversal' ? 'Transversal (Día y Noche)' : esc(a.turnoP)}</b></div>` : ''}<div>Aprobó<b>${esc(a.aprobadoPor || '—')}${a.aprobadoT ? ' · ' + hora(a.aprobadoT) : ''}</b></div>
       ${a.quiere && a.quiere !== a.rol ? `<div>Pediste<b>${esc(ROLES[a.quiere] || a.quiere)} (se aprobó como ${esc(ROLES[a.rol])})</b></div>` : ''}</div>
       <div style="flex:1"></div><button class="acc-btn" id="accGo">${ver ? 'Ver el avance' : SUPS.includes(a.rol) ? 'Configurar el registro' : 'Comenzar'}</button></div>`;
@@ -1648,16 +1692,16 @@ function ladoOcupadoPor(lado){
   return a && a.estado === 'aprobado' ? { ...a, id:r.disp } : null;
 }
 function hojaOcupado(occ){
-  const otro = LADOS.find(l => l !== turno.lado), sup = esSup();
-  abrir(`<h3>${esc(turno.lado)} ya se está registrando</h3><div class="sub"><b>${esc(occ.nombre)}</b> registra el lado ${esc(turno.lado)} en este turno (${esc(turno.turno)} ${esc(fechaTxt(turno.fecha).slice(0,5))}). Para que no se dupliquen registros, un teléfono por lado.</div>
+  const otro = LADOS.find(l => l !== turno.lado), sup = esSup() || usaCfg();
+  abrir(`<h3>${esc(turno.lado)} ya se está registrando</h3><div class="sub"><b>${esc(occ.nombre)}</b> registra el lado ${esc(turno.lado)} en este turno (${esc(turno.turno)} ${esc(fechaTxt(turno.fecha).slice(0,5))}). Para que no se dupliquen registros, un teléfono por lado.${usaCfg() ? ' Si esa persona ya dejó de registrar, sigue tú.' : ''}</div>
     <div class="mas-lista">${otro ? `<button data-a="otro"><span class="ic2">⇄</span><span>Cambiarme a ${esc(otro)}<small>Si ese es el lado que te toca</small></span></button>` : ''}
-    ${sup ? '<button data-a="igual"><span class="ic2">⚠</span><span>Registrar igual<small>Como supervisor puedes hacerlo</small></span></button>' : ''}
+    ${sup ? `<button data-a="igual"><span class="ic2">⚠</span><span>Registrar igual<small>${usaCfg() ? 'Hubo cambio de persona o de teléfono' : 'Como supervisor puedes hacerlo'}</small></span></button>` : ''}
     <button data-a="mirar"><span class="ic2">☰</span><span>Volver al mapa<small>Sin registrar nada</small></span></button></div>
     <div class="pie-hoja"><span></span><button class="btn" data-x>Cerrar</button></div>`);
   hoja.querySelector('[data-x]').onclick = cerrar;
   hoja.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; cerrar();
     if (a === 'igual') iniciar(true);
-    else if (a === 'otro'){ turno.lado = otro; guardar(); if (cronoAbierto) cerrarCrono(); render(); toast('Ahora registras el lado ' + otro); }
+    else if (a === 'otro'){ if (usaCfg()){ miLado = otro; localStorage.setItem('mirsPernos.miLado', otro); } else turno.lado = otro; guardar(); if (cronoAbierto) cerrarCrono(); render(); toast('Ahora registras el lado ' + otro); }
     else if (cronoAbierto) cerrarCrono();
   });
 }
@@ -1739,26 +1783,31 @@ window.addEventListener('online', () => sincronizar(true));
 setInterval(() => sincronizar(true), 20000);
 
 /* ---------- Configuración del registro (la define el Supervisor o el Líder) ---------- */
-let CFG = new Map(), cfgListo = false, verLado = localStorage.getItem('mirsPernos.verLado') || LADOS[0];
+let CFG = new Map(), cfgListo = false, miLado = localStorage.getItem('mirsPernos.miLado') || LADOS[0];
 const finAuto = new Set();
 (() => { try{ (JSON.parse(localStorage.getItem('mirsPernos.cfgCache') || '[]')).forEach(c => CFG.set(c.id, c)); }catch(e){} })();
 const usaCfg = () => ctrl();
-const puedeRegistrarRol = a => !!a && a.estado === 'aprobado' && a.rol !== 'Visualizador';
+const APERN = ['Tradicional', 'Exterior'];
 function cfgDe(l){
-  const c = CFG.get(l); if (!c || c.borrado || !c.reg) return null;
+  const c = CFG.get(l); if (!c || c.borrado || c.activo === false || !c.lado || c.tipo) return null;
   if (usaMant() && mantListo){ const m = mantActiva(); if (!m || c.mant !== m.id) return null; }
-  if (accListo && !puedeRegistrarRol(ACC.get(c.reg))) return null;
   return c;
 }
-const miCfg = () => { const a = miAcc(); if (!puedeRegistrarRol(a)) return null; return LADOS.map(cfgDe).find(c => c && c.reg === DISP) || null; };
+function filasDe(c){
+  if (!c || !(Number(c.fila0) >= 1)) return [...CONFIG.filas];
+  const n0 = Number(c.fila0), k = Math.min(12, Math.max(1, Number(c.nFilas) || CONFIG.filas.length)), tot = Number(c.totFilas) || 0;
+  return Array.from({ length:k }, (_, i) => { let n = n0 + i; if (tot) n = ((n - 1) % tot) + 1; return 'F' + n; });
+}
+const miCfg = () => puedeReg() ? cfgDe(miLado) : null;
 const cfgEspera = c => !!c && c.fin != null && Number(c.fin) === Number(c.giro);
 const cfgFaltan = () => (usaMant() && mantListo && !mantActiva()) ? [] : LADOS.filter(l => !cfgDe(l) || cfgEspera(cfgDe(l)));
 const listoReg = () => !usaCfg() || (puedeReg() && !!turno && !turno.ver && !!miCfg() && !cfgEspera(miCfg()));
+const externos = (mantId, lado) => [...CFG.values()].filter(x => x.tipo === 'externo' && !x.borrado && (mantId === undefined || x.mant === mantId) && (!lado || x.lado === lado)).sort((a, b) => a.giro - b.giro);
 function avisoCfg(){
   const c = miCfg();
   if (!puedeReg()){ avisoSolo(); return; }
-  if (cfgEspera(c)){ toast(`Giro ${c.giro} terminado: espera que el supervisor configure el giro ${Number(c.giro) + 1}.`); return; }
-  toast(esSup() ? 'No estás asignado a este lado. Para registrar, asígnate en Config.' : 'El supervisor aún no te asigna un lado para registrar.');
+  if (cfgEspera(c)){ toast(`${giroTxt(c.giro)} terminado: espera que el supervisor configure el giro ${Number(c.giro) + 1}.`); return; }
+  toast(`${miLado} aún no está configurado. ` + (esSup() ? 'Configúralo en Config.' : 'Pídele al supervisor que lo configure.'));
 }
 function iniciarConfig(){
   artDb.collection('config').onSnapshot(snap => {
@@ -1770,93 +1819,143 @@ function iniciarConfig(){
 function aplicarCfg(){
   if (!usaCfg() || act) return;
   const a = miAcc(); if (!a || a.estado !== 'aprobado') return;
-  const c = miCfg(), prev = turno;
-  const l = c ? c.lado : (LADOS.includes(verLado) ? verLado : LADOS[0]), cc = c || cfgDe(l);
-  const m = mantActiva();
-  const n = { fecha:hoyISO(), turno:turnoAuto(), grupo:a.grupo || '', operador:a.nombre || '', lado:l,
-    sector:cc && SECT.some(x => x.nombre === cc.sector) ? cc.sector : SECT[0].nombre, giro:cc ? Math.max(1, Number(cc.giro) || 1) : 1,
-    inicio:cc && POS_IDX.hasOwnProperty(cc.inicio) ? cc.inicio : SEQ_BASE[0].pos, mant:(cc && cc.mant) || (m ? m.id : (prev && prev.mant) || null), ver:!c };
-  const cambia = !prev || ['lado', 'sector', 'giro', 'inicio', 'ver'].some(k => String(prev[k]) !== String(n[k]));
-  const nuevo = { ...n, idx:prev && !cambia ? prev.idx : 0 };
-  if (!cambia && ['fecha', 'turno', 'grupo', 'operador', 'mant'].every(k => String(prev[k]) === String(n[k]))) return;
-  turno = nuevo; aplicarInicio();
-  if (cambia){ const s = siguiente(0); turno.idx = s < 0 ? 0 : s; if (c && prev && (prev.ver || prev.giro !== n.giro || prev.lado !== n.lado || prev.inicio !== n.inicio || prev.sector !== n.sector)) toast(`Registro asignado: ${l} · ${sCorto(n.sector)} · giro ${n.giro}`); }
+  if (!LADOS.includes(miLado)) miLado = LADOS[0];
+  const l = miLado, c = cfgDe(l), prev = turno, m = mantActiva(), filas = filasDe(c);
+  const seq0 = secuencia(filas), na = (c && c.na) || [];
+  const ini = c && seq0.some(x => x.pos === c.inicio) ? c.inicio : (seq0.find(x => !na.includes(x.perno)) || seq0[0]).pos;
+  const n = { fecha:hoyISO(), turno:turnoAuto(), grupo:a.grupo || '', operador:(c && c.regNombre) || a.nombre || '', regPor:a.nombre || '', lado:l,
+    sector:c && SECT.some(x => x.nombre === c.sector) ? c.sector : SECT[0].nombre, giro:c ? Math.max(0, Number(c.giro) || 0) : 0,
+    filas, na, inicio:ini, mant:(c && c.mant) || (m ? m.id : (prev && prev.mant) || null), ver:!(c && puedeReg()) };
+  const k = x => JSON.stringify([x.lado, x.sector, x.giro, x.inicio, x.ver, x.filas, x.na]);
+  const cambia = !prev || k(prev) !== k(n);
+  if (!cambia && ['fecha', 'turno', 'grupo', 'operador', 'regPor', 'mant'].every(q => String(prev[q]) === String(n[q]))) return;
+  turno = { ...n, idx:prev && !cambia ? prev.idx : 0 }; aplicarInicio();
+  if (cambia){ const s = siguiente(0); turno.idx = s < 0 ? 0 : s; if (c && prev && !n.ver && (prev.ver || prev.giro !== n.giro || prev.inicio !== n.inicio || prev.lado !== n.lado)) toast(`${l} · ${sCorto(n.sector)} · ${giroTxt(n.giro)} · parte en ${ini}`); }
   guardar();
 }
 async function marcarFinGiro(auto){
   const c = miCfg(); if (!c || cfgEspera(c)) return;
   const d = { ...sinId(c), fin:Number(c.giro), finT:Date.now(), finPor:(miAcc() || {}).nombre || '' };
   CFG.set(c.id, { id:c.id, ...d }); render();
-  try{ await artDb.collection('config').doc(c.id).set(d); toast(auto ? `Giro ${c.giro} completo · avisado al supervisor` : `Giro ${c.giro} terminado · avisado al supervisor`); }
+  try{ await artDb.collection('config').doc(c.id).set(d); toast(`${giroTxt(c.giro)} ${auto ? 'completo' : 'terminado'} · avisado al supervisor`); }
   catch(e){ CFG.set(c.id, c); render(); toast('No se pudo avisar al supervisor: ' + (e.message || e.code)); }
 }
 function pintarCfgAviso(){
   const box = $('#cfgAviso'); if (!box) return;
   if (!usaCfg() || !puedeVer() || (usaMant() && mantListo && !mantActiva())){ box.hidden = true; return; }
-  const c = miCfg();
   if (esSup()){
     const f = cfgFaltan();
     if (!f.length){ box.hidden = true; return; }
     box.hidden = false; box.className = 'cfg-aviso';
-    box.innerHTML = `<b>⚠ Falta configurar el registro</b><ul>${f.map(l => { const x = cfgDe(l); return `<li><b style="font-size:14px">${esc(l)}:</b> ${x ? `terminó el giro ${x.giro} · configura el giro ${Number(x.giro) + 1}` : 'sin registrador asignado'}</li>`; }).join('')}</ul><button class="btn pri" id="cfgIr">Configurar ahora</button>`;
+    box.innerHTML = `<b>⚠ Falta configurar el registro</b><ul>${f.map(l => { const x = cfgDe(l); return `<li><b style="font-size:14px">${esc(l)}:</b> ${x ? `terminó ${giroTxt(x.giro).toLowerCase()} · configura el giro ${Number(x.giro) + 1}` : 'sin configurar'}</li>`; }).join('')}</ul><button class="btn pri" id="cfgIr">Configurar ahora</button>`;
     $('#cfgIr').onclick = () => irA('config'); return;
   }
   if (!puedeReg()){ box.hidden = true; return; }
+  const c = miCfg();
   if (c && !cfgEspera(c)){ box.hidden = true; return; }
   box.hidden = false; box.className = 'cfg-aviso espera';
-  box.innerHTML = c ? `<b>Giro ${c.giro} terminado ✓</b><p>Esperando que el supervisor configure el giro ${Number(c.giro) + 1} (dónde parte la secuencia). Se abre solo cuando lo haga.</p>`
-    : `<b>Esperando la configuración del supervisor</b><p>El supervisor o el Líder te asigna el lado, el giro y dónde parte la secuencia. Cuando lo haga, te aparece listo para registrar.</p>`;
+  box.innerHTML = c ? `<b>${giroTxt(c.giro)} terminado ✓</b><p>Esperando que el supervisor configure el giro ${Number(c.giro) + 1} (filas y dónde parte la secuencia). Se abre solo cuando lo haga.</p>`
+    : `<b>${esc(miLado)} sin configurar</b><p>El supervisor o el Líder define quién registra, el giro, las filas y dónde parte la secuencia. Cuando lo haga, te aparece listo para registrar.</p>`;
+}
+function pintarLados(){
+  const vl = $('#pVerLado'); if (!vl) return;
+  vl.hidden = !usaCfg(); if (vl.hidden) return;
+  const reg = puedeReg();
+  vl.innerHTML = LADOS.map(l => { const c = cfgDe(l); return `<button data-l="${esc(l)}" class="${l === miLado ? 'on' : ''}">${reg ? 'Registrar' : 'Ver'} ${esc(l)}<small style="display:block;font-weight:500;font-size:11.5px;opacity:.8">${c ? esc(c.regNombre || 'Sin nombre') + ' · ' + giroCorto(c.giro) : 'Sin configurar'}</small></button>`; }).join('');
+  vl.querySelectorAll('button').forEach(b => b.onclick = () => { if (act){ toast('Termina o anula el perno en curso antes de cambiar de lado.'); return; } miLado = b.dataset.l; localStorage.setItem('mirsPernos.miLado', miLado); render(); });
 }
 function hojaAsignacion(){
-  const c = miCfg();
-  abrir(`<h3>${c ? 'Tu registro' : 'Sin asignación'}</h3><div class="sub">${c ? 'Lo configuró ' + esc(c.por || 'el supervisor') + (c.t ? ' · ' + hora(c.t) : '') : 'El supervisor aún no te asigna un lado.'}</div>
-    ${c ? `<div class="res-turno"><div><span>Lado</span><b>${esc(c.lado)}</b></div><div><span>Sector</span><b>${esc(sCorto(c.sector))}</b></div><div><span>Giro</span><b>${c.giro}${cfgEspera(c) ? ' · terminado' : ''}</b></div><div><span>Inicio</span><b>${esc(c.inicio)}</b></div><div><span>Registrador</span><b>${esc(c.regNombre || '—')}</b></div><div><span>Turno</span><b>${esc(turnoAuto())}</b></div></div>` : ''}
+  const c = cfgDe(miLado), fs = filasDe(c);
+  abrir(`<h3>${esc(miLado)}${c ? '' : ' · sin configurar'}</h3><div class="sub">${c ? 'Lo configuró ' + esc(c.por || 'el supervisor') + (c.t ? ' · ' + hora(c.t) : '') : 'El supervisor aún no configura este lado.'}</div>
+    ${c ? `<div class="res-turno"><div><span>Registra</span><b>${esc(c.regNombre || '—')}</b></div><div><span>Sector</span><b>${esc(sCorto(c.sector))}</b></div><div><span>Giro</span><b>${giroTxt(c.giro)}${cfgEspera(c) ? ' · terminado' : ''}</b></div><div><span>Filas</span><b>${esc(fs[0])} a ${esc(fs[fs.length - 1])}</b></div><div><span>Inicio</span><b>${esc(c.inicio || '—')}</b></div><div><span>No aplican</span><b>${c.na && c.na.length ? esc(c.na.join(', ')) : 'Ninguno'}</b></div></div>` : ''}
     <p class="muted" style="font-size:13.5px;margin:10px 0 0">Para cambiar algo, pídeselo al supervisor o al Líder.</p>
     <div class="pie-hoja"><span></span><button class="btn pri" data-x>Entendido</button></div>`);
   hoja.querySelector('[data-x]').onclick = cerrar;
+}
+function editarMantencion(){
+  const m = mantActiva(); if (!m || !esLider()) return;
+  abrir(`<h3>Datos de la mantención</h3><div class="sub">Quedan en cada perno registrado y en el reporte.</div>
+    <label class="campo full"><span>Nombre</span><input type="text" id="emN" value="${esc(m.nombre || '')}"></label>
+    <label class="campo full" style="margin-top:10px"><span>EMMR</span><input type="text" id="emE" placeholder="Ej: EMMR N°2 · Collahuasi" value="${esc(m.emmr || '')}"></label>
+    <div class="campo full" style="margin-top:10px"><span>Tipo de apernadura</span><div class="seg" id="emA">${APERN.map(x => `<button data-v="${x}" class="${(m.apern || APERN[0]) === x ? 'on' : ''}">${x}</button>`).join('')}</div></div>
+    <div class="pie-hoja"><button class="btn" data-x>Cancelar</button><button class="btn pri" id="emOk">Guardar</button></div>`);
+  hoja.querySelector('[data-x]').onclick = cerrar;
+  $$('#emA button').forEach(b => b.onclick = () => $$('#emA button').forEach(x => x.classList.toggle('on', x === b)));
+  $('#emOk').onclick = async () => {
+    const nombre = $('#emN').value.trim(); if (!nombre){ toast('Escribe un nombre'); return; }
+    const d = { ...sinId(m), nombre, emmr:$('#emE').value.trim(), apern:($('#emA button.on') || {}).dataset?.v || APERN[0] };
+    cerrar(); MANT.set(m.id, { id:m.id, ...d }); render();
+    try{ await artDb.collection('mantenciones').doc(m.id).set(d); toast('Mantención actualizada'); }catch(e){ toast('No se pudo guardar: ' + (e.message || e.code)); }
+  };
 }
 function renderConfig(){
   const box = $('#cfgPanel'); if (!box) return;
   if (!esSup()){ box.innerHTML = ''; return; }
   const m = usaMant() ? mantActiva() : null;
-  let h = `<div class="cfg-int"><h2>Configuración del registro</h2><p>Define quién registra cada lado, en qué giro va y dónde parte la secuencia. El operador no elige nada: le aparece listo en su teléfono.</p></div>`;
+  let h = `<div class="cfg-int"><h2>Configuración del registro</h2><p>Por cada lado: quién registra, sector, giro, filas y dónde parte la secuencia. Cualquier persona autorizada registra en el lado que elige en su teléfono.</p></div>`;
   if (usaMant() && mantListo && !m){ box.innerHTML = h + `<div class="cfg-aviso espera"><b>No hay una mantención abierta</b><p>${esLider() ? 'Ábrela primero: la configuración queda dentro de la mantención.' : 'El Líder debe abrir la mantención antes de configurar el registro.'}</p>${esLider() ? '<button class="btn pri" id="cfgMant">Abrir mantención</button>' : ''}</div>`; const b = $('#cfgMant'); if (b) b.onclick = abrirMantencion; return; }
-  const gente = [...ACC.entries()].filter(([, a]) => puedeRegistrarRol(a)).sort((p, q) => String(p[1].nombre).localeCompare(String(q[1].nombre)));
-  const pernos = CONFIG.revestimientos.flatMap(b => b.pernos);
-  h += '<div class="cfg-grid">' + LADOS.map(l => {
+  if (m) h += `<div class="tarjeta cfg-mant"><div><b>${esc(m.nombre)}</b><small>${esc(m.emmr || 'EMMR sin definir')} · Apernadura ${esc((m.apern || 'sin definir').toLowerCase())}</small></div>${esLider() ? '<button class="btn" id="cfgEditM">Editar</button>' : ''}</div>`;
+  const gente = [...new Set([...ACC.values()].filter(a => a.estado === 'aprobado' && a.rol !== 'Visualizador').map(a => a.nombre).filter(Boolean))].sort();
+  h += `<datalist id="cfgGente">${gente.map(n => `<option value="${esc(n)}">`).join('')}</datalist><div class="cfg-grid">` + LADOS.map(l => {
     const c = cfgDe(l), esp = cfgEspera(c), raw = CFG.get(l);
-    const base = c || (raw && !raw.borrado && (!m || raw.mant === m.id) ? raw : null);
-    const giro = c ? Number(c.giro) + (esp ? 1 : 0) : (base ? Number(base.giro) || 1 : 1), ini = (base && POS_IDX.hasOwnProperty(base.inicio) ? base.inicio : SEQ_BASE[0].pos), sec = base && base.sector ? base.sector : SECT[0].nombre;
-    const regSel = c ? c.reg : '';
-    const eg = c ? estadoGiro(c.giro, l, c.sector) : {}, hechos = c ? SEQ_BASE.filter(x => eg[x.pos]).length : 0;
-    const estado = !c ? '<span class="cfg-est sin">Sin configurar</span>' : esp ? `<span class="cfg-est esp">Giro ${c.giro} terminado</span>` : `<span class="cfg-est ok">Registrando giro ${c.giro}</span>`;
-    const res = c ? `Registra <b>${esc(c.regNombre || '—')}</b> · ${esc(sCorto(c.sector))} · giro ${c.giro}: ${hechos} de ${SEQ_BASE.length} pernos${esp ? `<br><b style="color:#8A5A00">${esc(c.finPor || 'El registrador')} terminó el giro ${c.giro}. Revisa dónde parte el giro ${Number(c.giro) + 1} y guarda.</b>` : ''}` : 'Nadie registra este lado todavía.';
+    const base = c || (raw && !raw.borrado && !raw.tipo && (!m || raw.mant === m.id) ? raw : null);
+    const giro = c ? Number(c.giro) + (esp ? 1 : 0) : (base ? Math.max(0, Number(base.giro) || 0) : 0);
+    const fila0 = base && Number(base.fila0) >= 1 ? Number(base.fila0) : 1, nF = base && Number(base.nFilas) >= 1 ? Number(base.nFilas) : CONFIG.filas.length, tot = base && Number(base.totFilas) ? Number(base.totFilas) : '';
+    const fs = filasDe({ fila0, nFilas:nF, totFilas:tot }), ini = base && base.inicio ? base.inicio : fs[0] + '-' + PERNOS_ORD[0], sec = base && base.sector ? base.sector : SECT[0].nombre, na = (base && base.na) || [];
+    const eg = c ? estadoGiro(c.giro, l, c.sector) : {}, hechos = Object.keys(eg).length, tot2 = filasDe(c).length * (PERNOS_ORD.length - na.length);
+    const estado = !c ? '<span class="cfg-est sin">Sin configurar</span>' : esp ? `<span class="cfg-est esp">${giroTxt(c.giro)} terminado</span>` : `<span class="cfg-est ok">${c.giro == 0 ? 'Posicionamiento' : 'Registrando giro ' + c.giro}</span>`;
+    const res = c ? `Registra <b>${esc(c.regNombre || '—')}</b> · ${esc(sCorto(c.sector))} · ${giroTxt(c.giro).toLowerCase()}: ${hechos} de ${tot2} pernos${esp ? `<br><b style="color:#8A5A00">${esc(c.finPor || 'Se')} terminó ${giroTxt(c.giro).toLowerCase()}. Revisa filas e inicio del giro ${Number(c.giro) + 1} y guarda.</b>` : ''}` : 'Este lado todavía no tiene configuración.';
+    const ex = m ? externos(m.id, l) : [];
     return `<div class="tarjeta cfg-lado" data-l="${esc(l)}"><div class="cfg-top"><b>Lado ${esc(l)}</b>${estado}</div><p class="cfg-res">${res}</p>
-      <label class="campo full"><span>¿Quién registra este lado?</span><select data-k="reg"><option value="">— Elegir persona —</option>${gente.map(([id, a]) => { const otro = LADOS.find(x => x !== l && cfgDe(x) && cfgDe(x).reg === id); return `<option value="${esc(id)}"${id === regSel ? ' selected' : ''}>${esc(a.nombre || 'Sin nombre')} · ${esc(ROLES[a.rol] || a.rol)}${a.turnoP && a.turnoP !== 'Transversal' ? ' · ' + esc(a.turnoP) : ''}${otro ? ' · registra ' + esc(otro) : ''}</option>`; }).join('')}</select></label>
+      <label class="campo full"><span>¿Quién registra este lado?</span><input type="text" data-k="reg" list="cfgGente" placeholder="Escribe el nombre" value="${esc(base ? base.regNombre || '' : '')}"></label>
       <div class="campo full"><span>Sector del molino</span><div class="seg seg-v" data-k="sector">${SECT.map(x => `<button data-v="${esc(x.nombre)}" class="${x.nombre === sec ? 'on' : ''}">${esc(x.nombre)}</button>`).join('')}</div></div>
-      <div class="campo full"><span>Giro del molino</span><div class="stepper"><button data-g="-1" aria-label="Menos">−</button><input type="number" data-k="giro" min="1" inputmode="numeric" value="${giro}"><button data-g="1" aria-label="Más">+</button></div></div>
-      <div class="campo full"><span>Inicio de secuencia del giro <em>· fila y perno donde parte (con MILLS)</em></span><div class="cfg-ini"><div class="seg" data-k="fila">${CONFIG.filas.map(f => `<button data-v="${esc(f)}" class="${ini.split('-')[0] === f ? 'on' : ''}">${esc(f)}</button>`).join('')}</div><select data-k="perno">${pernos.map(pn => `<option${ini.split('-')[1] === pn ? ' selected' : ''}>${esc(pn)}</option>`).join('')}</select></div></div>
-      <div class="cfg-pie">${c ? `<button class="btn" data-quitar>Quitar asignación</button>` : ''}<button class="btn pri" data-guardar>${esp ? `Configurar giro ${giro}` : c ? 'Guardar cambios' : 'Guardar ' + esc(l)}</button></div></div>`;
+      <div class="campo full"><span>Giro del molino <em>· 0 = posicionamiento</em></span><div class="stepper"><button data-g="-1" aria-label="Menos">−</button><input type="number" data-k="giro" min="0" inputmode="numeric" value="${giro}"><button data-g="1" aria-label="Más">+</button></div></div>
+      <div class="campo full"><span>Filas de este giro</span><div class="cfg-filas"><label>Primera fila<input type="number" data-k="fila0" min="1" inputmode="numeric" value="${fila0}"></label><label>Cantidad<input type="number" data-k="nFilas" min="1" max="12" inputmode="numeric" value="${nF}"></label><label>Total molino<input type="number" data-k="totFilas" min="0" inputmode="numeric" placeholder="opcional" value="${tot}"></label></div></div>
+      <div class="campo full"><span>Inicio de secuencia <em>· fila y perno donde parte (con MILLS)</em></span><div class="cfg-ini"><select data-k="fila">${fs.map(f => `<option${ini.split('-')[0] === f ? ' selected' : ''}>${esc(f)}</option>`).join('')}</select><select data-k="perno">${PERNOS_ORD.map(pn => `<option${ini.split('-')[1] === pn ? ' selected' : ''}>${esc(pn)}</option>`).join('')}</select></div></div>
+      <div class="campo full"><span>Pernos que no aplican <em>· toda la mantención, en todas las filas</em></span><div class="na-chips" data-k="na">${PERNOS_ORD.map(pn => `<button data-v="${esc(pn)}" class="${na.includes(pn) ? 'on' : ''}">${esc(pn)}</button>`).join('')}</div></div>
+      ${ex.length ? `<div class="cfg-ext"><b>Giros hechos por otra empresa</b>${ex.map(x => `<div><span>${giroTxt(x.giro)}${x.empresa ? ' · ' + esc(x.empresa) : ''}</span><button data-ext-del="${esc(x.id)}">Deshacer</button></div>`).join('')}</div>` : ''}
+      <div class="cfg-pie">${c ? `<button class="btn" data-quitar>Quitar configuración</button><button class="btn" data-ext>Giro de otra empresa</button>` : ''}<button class="btn pri" data-guardar>${esp ? `Configurar giro ${giro}` : c ? 'Guardar cambios' : 'Guardar ' + esc(l)}</button></div></div>`;
   }).join('') + '</div>';
   box.innerHTML = h;
+  const em = $('#cfgEditM'); if (em) em.onclick = editarMantencion;
   box.querySelectorAll('.cfg-lado').forEach(card => {
-    const l = card.dataset.l;
+    const l = card.dataset.l, val = k => card.querySelector(`[data-k="${k}"]`).value;
     card.querySelectorAll('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.onclick = () => sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b))));
-    card.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const i = card.querySelector('[data-k="giro"]'); i.value = Math.max(1, (parseInt(i.value, 10) || 1) + Number(b.dataset.g)); });
+    card.querySelectorAll('.na-chips button').forEach(b => b.onclick = () => b.classList.toggle('on'));
+    card.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const i = card.querySelector('[data-k="giro"]'); i.value = Math.max(0, (parseInt(i.value, 10) || 0) + Number(b.dataset.g)); });
+    const filasForm = () => filasDe({ fila0:parseInt(val('fila0'), 10) || 1, nFilas:parseInt(val('nFilas'), 10) || CONFIG.filas.length, totFilas:parseInt(val('totFilas'), 10) || 0 });
+    ['fila0', 'nFilas', 'totFilas'].forEach(k => card.querySelector(`[data-k="${k}"]`).addEventListener('input', () => { const sel = card.querySelector('[data-k="fila"]'), v = sel.value, fs = filasForm(); sel.innerHTML = fs.map(f => `<option${f === v ? ' selected' : ''}>${esc(f)}</option>`).join(''); }));
     const q = card.querySelector('[data-quitar]');
-    if (q) q.onclick = () => { const c = CFG.get(l); confirmar(`¿Quitar a ${c.regNombre || 'esta persona'} de ${l}?`, 'Ese teléfono deja de registrar este lado hasta que lo vuelvas a asignar. Lo ya registrado no se borra.', 'Sí, quitar', () => guardarCfg(l, { ...sinId(c), reg:null, regNombre:'', fin:null, t:Date.now(), por:(miAcc() || {}).nombre || '' }, 'Asignación quitada')); };
+    if (q) q.onclick = () => { const c = CFG.get(l); confirmar(`¿Quitar la configuración de ${l}?`, 'Nadie podrá registrar este lado hasta que lo vuelvas a configurar. Lo ya registrado no se borra.', 'Sí, quitar', () => guardarCfg(l, { ...sinId(c), activo:false, fin:null, t:Date.now(), por:(miAcc() || {}).nombre || '' }, 'Configuración quitada')); };
+    const ex = card.querySelector('[data-ext]');
+    if (ex) ex.onclick = () => giroExterno(l);
+    card.querySelectorAll('[data-ext-del]').forEach(b => b.onclick = () => { const x = CFG.get(b.dataset.extDel); confirmar(`¿Deshacer ${giroTxt(x.giro).toLowerCase()} de otra empresa?`, 'Se quita la marca del reporte. La configuración del lado no cambia.', 'Sí, deshacer', async () => { CFG.delete(x.id); render(); try{ await artDb.collection('config').doc(x.id).delete(); toast('Marca quitada'); }catch(e){ CFG.set(x.id, x); render(); toast('No se pudo: ' + (e.message || e.code)); } }); });
     card.querySelector('[data-guardar]').onclick = () => {
-      const reg = card.querySelector('[data-k="reg"]').value;
-      if (!reg){ toast('Elige quién registra ' + l); return; }
-      const otro = LADOS.find(x => x !== l && cfgDe(x) && cfgDe(x).reg === reg);
-      if (otro){ toast(`${(ACC.get(reg) || {}).nombre || 'Esa persona'} ya registra ${otro}. Un teléfono por lado: quítalo de ${otro} primero.`); return; }
+      const reg = val('reg').trim();
+      if (!reg){ toast('Escribe quién registra ' + l); card.querySelector('[data-k="reg"]').focus(); return; }
       const on = k => { const b = card.querySelector(`[data-k="${k}"] button.on`); return b ? b.dataset.v : ''; };
-      const giro = Math.max(1, parseInt(card.querySelector('[data-k="giro"]').value, 10) || 1), prev = cfgDe(l);
-      const d = { lado:l, reg, regNombre:(ACC.get(reg) || {}).nombre || '', sector:on('sector') || SECT[0].nombre, giro, inicio:(on('fila') || CONFIG.filas[0]) + '-' + card.querySelector('[data-k="perno"]').value,
+      const giro = Math.max(0, parseInt(val('giro'), 10) || 0), prev = cfgDe(l), fila0 = Math.max(1, parseInt(val('fila0'), 10) || 1), nFilas = Math.min(12, Math.max(1, parseInt(val('nFilas'), 10) || CONFIG.filas.length)), totFilas = Math.max(0, parseInt(val('totFilas'), 10) || 0);
+      const na = [...card.querySelectorAll('.na-chips button.on')].map(b => b.dataset.v);
+      if (na.length >= PERNOS_ORD.length){ toast('No puedes marcar todos los pernos como «no aplica».'); return; }
+      const d = { lado:l, reg:null, regNombre:reg, sector:on('sector') || SECT[0].nombre, giro, fila0, nFilas, totFilas, inicio:val('fila') + '-' + val('perno'), na, activo:true,
         mant:m ? m.id : null, fin:prev && Number(prev.giro) === giro && cfgEspera(prev) ? prev.fin : null, t:Date.now(), por:(miAcc() || {}).nombre || '' };
-      guardarCfg(l, d, `${l}: ${d.regNombre} · giro ${giro} desde ${d.inicio}`);
+      guardarCfg(l, d, `${l}: ${reg} · ${giroTxt(giro).toLowerCase()} desde ${d.inicio}`);
     };
   });
+}
+function giroExterno(l){
+  const c = cfgDe(l), m = mantActiva(); if (!c) return;
+  abrir(`<h3>${giroTxt(c.giro)} · ${esc(l)} lo hizo otra empresa</h3><div class="sub">Queda marcado en el reporte como «sin intervención MIRS» y el lado pasa al giro ${Number(c.giro) + 1}.</div>
+    <label class="campo full"><span>Empresa <em>· opcional</em></span><input type="text" id="exE" placeholder="Nombre de la empresa"></label>
+    <div class="pie-hoja"><button class="btn" data-x>Cancelar</button><button class="btn pri" id="exOk">Marcar y pasar al giro ${Number(c.giro) + 1}</button></div>`);
+  hoja.querySelector('[data-x]').onclick = cerrar;
+  $('#exOk').onclick = async () => {
+    const yo = (miAcc() || {}).nombre || '', g = Number(c.giro), id = `ext|${m ? m.id : '-'}|${l}|${g}`;
+    const x = { tipo:'externo', mant:m ? m.id : null, lado:l, sector:c.sector, giro:g, empresa:$('#exE').value.trim(), t:Date.now(), por:yo };
+    cerrar(); CFG.set(id, { id, ...x });
+    try{ await artDb.collection('config').doc(id).set(x); }catch(e){ CFG.delete(id); render(); toast('No se pudo guardar: ' + (e.message || e.code)); return; }
+    guardarCfg(l, { ...sinId(c), giro:g + 1, fin:null, t:Date.now(), por:yo }, `${giroTxt(g)} marcado como otra empresa · ${l} pasa al giro ${g + 1}`);
+  };
 }
 async function guardarCfg(l, d, msg){
   const antes = CFG.get(l);
@@ -1876,8 +1975,8 @@ $$('.tabbar button').forEach(b => b.onclick = () => irA(b.dataset.v));
 function render(){
   aplicarCfg();
   if (!turno){ turno = { fecha:hoyISO(), turno:turnoAuto(), grupo:'', operador:'', giro:1, idx:0, lado:LADOS[0], sector:SECT[0].nombre, inicio:SEQ_BASE[0].pos }; try{ if (vista === 'pernos') renderPernos(); if (vista === 'reporte') renderReporte(); if (vista === 'historial') renderHistorial(); if (vista === 'accesos') renderAccesos(); if (vista === 'config') renderConfig(); } finally { turno = null; } pintarAccesoUI(); return; }
-  $('#ctTurno').textContent = usaCfg() && turno.ver ? (esSup() ? 'Supervisión' : 'Sin asignar') : `${turno.turno}${turno.grupo ? ' · ' + turno.grupo : ''}${turno.lado ? ' · ' + turno.lado.slice(0,3) + '.' : ''}`;
-  $('#ctSub').textContent = usaCfg() && turno.ver ? `Viendo ${turno.lado.slice(0,3)}. · G${turno.giro}` : `${sCorto(turno.sector)} · G${turno.giro}`;
+  $('#ctTurno').textContent = usaCfg() && turno.ver ? (esSup() ? 'Supervisión' : puedeReg() ? 'Sin configurar' : 'Solo ver') : `${turno.turno}${turno.grupo ? ' · ' + turno.grupo : ''}${turno.lado ? ' · ' + turno.lado.slice(0,3) + '.' : ''}`;
+  $('#ctSub').textContent = usaCfg() && turno.ver ? `Viendo ${turno.lado.slice(0,3)}. · ${giroCorto(turno.giro)}` : `${sCorto(turno.sector)} · ${giroCorto(turno.giro)}`;
   pintarSync();
   if (cronoAbierto) renderCrono();
   if (vista === 'pernos') renderPernos();
@@ -1890,6 +1989,7 @@ function render(){
 
 if (turno && !LADOS.includes(turno.lado)) turno.lado = LADOS[0];
 if (turno && !SECT.some(x => x.nombre === turno.sector)) turno.sector = SECT[0].nombre;
+rehacerSeq(turno && turno.filas);
 if (turno && !POS_IDX.hasOwnProperty(turno.inicio)) turno.inicio = SEQ_BASE[0].pos;
 aplicarInicio();
 if (!turno){ if (!enArtifact && !sbOk()) abrirTurno(true); }
