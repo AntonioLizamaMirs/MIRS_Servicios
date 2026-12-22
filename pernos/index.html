@@ -789,7 +789,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function iniciar(forzar){
   const it = SEQ[turno.idx]; if (!it || act) return;
   if (!puedeReg()){ avisoSolo(); return; }
-  if (usaMant() && mantListo && !mantActiva()){ toast(esSup() ? 'Primero abre la mantención (arriba en Pernos o en Historial)' : 'El supervisor aún no abre la mantención'); if (cronoAbierto) cerrarCrono(); return; }
+  if (usaMant() && mantListo && !mantActiva()){ toast(esLider() ? 'Primero abre la mantención (arriba en Pernos o en Historial)' : 'El líder aún no abre la mantención'); if (cronoAbierto) cerrarCrono(); return; }
   const occ = forzar ? null : ladoOcupadoPor(turno.lado);
   if (occ){ hojaOcupado(occ); return; }
   const ya = estadoGiro(turno.giro)[it.pos];
@@ -1379,12 +1379,12 @@ function pintarMant(){
   if (m){ box.hidden = false; box.className = 'mant-chip'; box.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>${esc(m.nombre)}</span>`; return; }
   if (!mantListo){ box.hidden = true; return; }
   box.hidden = false; box.className = 'mant-aviso';
-  box.innerHTML = esSup() ? `<b>No hay una mantención abierta</b><p>Ábrela para empezar a registrar. Cada perno queda guardado en esa mantención y después aparece en el historial.</p><button class="btn pri" id="mantAbrir">Abrir mantención</button>`
-    : `<b>Esperando que el supervisor abra la mantención</b><p>Cuando la abra podrás registrar pernos en este teléfono.</p>`;
+  box.innerHTML = esLider() ? `<b>No hay una mantención abierta</b><p>Ábrela para empezar a registrar. Cada perno queda guardado en esa mantención y después aparece en el historial.</p><button class="btn pri" id="mantAbrir">Abrir mantención</button>`
+    : `<b>Esperando que el líder abra la mantención</b><p>Cuando la abra se podrán registrar pernos.</p>`;
   const b = $('#mantAbrir'); if (b) b.onclick = abrirMantencion;
 }
 function abrirMantencion(){
-  if (!esSup()) return;
+  if (!esLider()) return;
   const prev = mantActiva(), mes = new Date().toLocaleDateString('es-CL', { month:'long', year:'numeric' });
   abrir(`<h3>Abrir mantención</h3><div class="sub">Los pernos que se registren desde ahora quedan en esta mantención. Cada teléfono parte en el giro 1.</div>
     <label class="campo full"><span>Nombre</span><input type="text" id="mtN" value="${esc('Cambio de revestimientos Molino SAG · ' + mes)}"></label>
@@ -1405,7 +1405,7 @@ function abrirMantencion(){
 }
 const sinId = m => { const x = { ...m }; delete x.id; return x; };
 function cerrarMantencion(id){
-  const m = MANT.get(id); if (!m || !esSup()) return;
+  const m = MANT.get(id); if (!m || !esLider()) return;
   confirmar('¿Cerrar la mantención?', `«${m.nombre}» queda en el historial con sus reportes. Para seguir registrando habrá que abrir una nueva.`, 'Sí, cerrar', async () => {
     try{ MANT.set(id, { ...m, estado:'cerrada', fin:hoyISO() }); render(); await artDb.collection('mantenciones').doc(id).set({ ...sinId(m), estado:'cerrada', fin:hoyISO() }); toast('Mantención cerrada'); }
     catch(e){ toast('No se pudo cerrar: ' + (e.message || e.code)); }
@@ -1421,8 +1421,8 @@ function renderHistorial(){
   const base = recs.filter(r => r.campana === CONFIG.campana);
   const grupos = [...MANT.values()].sort((a, b) => (b.estado === 'abierta') - (a.estado === 'abierta') || String(b.inicio || '').localeCompare(String(a.inicio || '')) || (b.t || 0) - (a.t || 0)).map(m => ({ id:m.id, m, d:base.filter(r => r.mant === m.id) }));
   const sinM = base.filter(r => !r.mant || !MANT.has(r.mant)); if (sinM.length) grupos.push({ id:'-', m:null, d:sinM });
-  let h = esSup() ? `<button class="btn pri" id="hiNueva" style="width:100%;margin-bottom:12px">+ Abrir nueva mantención</button>` : '';
-  if (!grupos.length) h += `<div class="ac-vacio">Todavía no hay mantenciones. ${esSup() ? 'Abre la primera para empezar a registrar.' : 'Cuando el supervisor abra una, aparecerá aquí.'}</div>`;
+  let h = esLider() ? `<button class="btn pri" id="hiNueva" style="width:100%;margin-bottom:12px">+ Abrir nueva mantención</button>` : '';
+  if (!grupos.length) h += `<div class="ac-vacio">Todavía no hay mantenciones. ${esLider() ? 'Abre la primera para empezar a registrar.' : 'Cuando el líder abra una, aparecerá aquí.'}</div>`;
   const conD = grupos.filter(g => g.d.length);
   if (conD.length > 1){
     const ks = conD.map(g => ({ g, k:kpisDe(g.d) })), maxA = Math.max(...ks.map(x => x.k.avg), 1);
@@ -1437,7 +1437,7 @@ function renderHistorial(){
     const filas = Object.entries(tur).sort((a, b) => b[0].localeCompare(a[0]) || 0).map(([c, x]) => { const [f, t] = c.split('|'), kk = kpisDe(x), lados = LADOS.filter(l => x.some(r => ladoDe(r) === l)).join(' y '); return `<button class="hi-tur" data-m="${esc(id)}" data-f="${esc(f)}" data-t="${esc(t)}"><span><b>${fechaTxt(f).slice(0, 5)} · ${esc(t)}</b><br><small>${kk.n} perno${kk.n === 1 ? '' : 's'} · ${kk.limp}% limpio · ${mmss(kk.avg)} prom. · ${esc(lados)}</small></span><em>Ver ›</em></button>`; }).join('');
     return `<div class="hi-card${m && m.estado === 'abierta' ? ' activa' : ''}"><div class="hi-top"><div><b>${esc(m ? m.nombre : 'Sin mantención')}</b><small>${esc(fechas)}</small></div>${est}</div>
       ${d.length ? `<div class="hi-kpis"><div><b>${k.n}</b><small>perno${k.n === 1 ? '' : 's'}</small></div><div><b>${k.limp}%</b><small>limpio</small></div><div><b>${mmss(k.avg)}</b><small>min / perno</small></div><div><b>${k.robot}%</b><small>con robot</small></div></div>` : '<p class="muted" style="margin:0;font-size:14px">Sin pernos registrados todavía.</p>'}
-      <div class="hi-acc">${d.length ? `<button class="btn pri" data-rep="${esc(id)}">Ver reporte completo</button>` : ''}${m && m.estado === 'abierta' && esSup() ? `<button class="btn" data-cerrar="${esc(id)}">Cerrar mantención</button>` : ''}</div>
+      <div class="hi-acc">${d.length ? `<button class="btn pri" data-rep="${esc(id)}">Ver reporte completo</button>` : ''}${m && m.estado === 'abierta' && esLider() ? `<button class="btn" data-cerrar="${esc(id)}">Cerrar mantención</button>` : ''}</div>
       ${filas ? `<details${m && m.estado === 'abierta' ? ' open' : ''}><summary>Turnos (${Object.keys(tur).length})</summary>${filas}</details>` : ''}</div>`;
   }).join('');
   box.innerHTML = h;
@@ -1452,15 +1452,19 @@ let ACC = new Map(), accListo = false, accPrev = null, accAprobadoVer = false, h
 (() => { try{ const c = JSON.parse(localStorage.getItem('mirsPernos.accCache') || 'null'); if (c && c.id) ACC.set(c.id, c.a); }catch(e){} })();
 const ctrl = () => !!artDb && (accListo || (artDb.supabase && ACC.has(DISP)));
 const miAcc = () => ACC.get(DISP);
-const haySup = () => [...ACC.values()].some(a => a.estado === 'aprobado' && a.rol === 'Supervisor');
-const esSup = () => { const a = miAcc(); return !!a && a.estado === 'aprobado' && a.rol === 'Supervisor'; };
+const SUPS = ['Supervisor', 'Lider'];
+const haySup = () => [...ACC.values()].some(a => a.estado === 'aprobado' && SUPS.includes(a.rol));
+const nLideres = () => [...ACC.values()].filter(a => a.estado === 'aprobado' && a.rol === 'Lider').length;
+const esSup = () => { const a = miAcc(); return !!a && a.estado === 'aprobado' && SUPS.includes(a.rol); };
+const esLider = () => { const a = miAcc(); return !!a && a.estado === 'aprobado' && a.rol === 'Lider'; };
+const puedeGestionar = x => esLider() || (esSup() && !SUPS.includes(x.rol));
 const puedeVer = () => !ctrl() || (miAcc() && miAcc().estado === 'aprobado');
 const puedeReg = () => !ctrl() || (miAcc() && miAcc().estado === 'aprobado' && miAcc().rol !== 'Visualizador');
-const ROLES = { Operador:'Operador', Supervisor:'Supervisor', Visualizador:'Solo ver' };
+const ROLES = { Operador:'Operador', Supervisor:'Supervisor', Lider:'Líder', Visualizador:'Solo ver' };
 const puedeEditar = r => !ctrl() || esSup() || (puedeReg() && (!r.disp || r.disp === DISP));
 const hace = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' d'; };
 function accSet(id, obj){
-  const yaEra = miAcc() && miAcc().estado === 'aprobado', maestro = artDb.serMaestro && id === DISP && obj.rol === 'Supervisor' && obj.estado === 'aprobado' && !yaEra;
+  const yaEra = miAcc() && miAcc().estado === 'aprobado', maestro = artDb.serMaestro && id === DISP && obj.rol === 'Lider' && obj.estado === 'aprobado' && !yaEra;
   obj.upd = Date.now(); ACC.set(id, obj); render(); renderAcceso();
   const p = maestro ? artDb.serMaestro(JSON.parse(JSON.stringify(obj))) : artDb.collection('accesos').doc(id).set(JSON.parse(JSON.stringify(obj)));
   return p.catch(e => { toast('No se pudo guardar el acceso: ' + (e.message || e.code)); if (artDb.recargar) artDb.recargar(); });
@@ -1483,6 +1487,10 @@ function iniciarAccesos(){
       toast(est === 'revocado' ? 'El supervisor quitó el acceso de este teléfono' : 'Este teléfono ya no puede registrar');
     }
     if (est === 'aprobado' && turno && !esSup() && a.rol !== 'Visualizador' && a.lado && turno.lado !== a.lado && !act){ turno.lado = a.lado; guardar(); toast('Lado asignado: ' + a.lado); }
+    if (accListo && !artDb.supabase && est === 'aprobado' && a.rol === 'Supervisor' && !nLideres()){
+      const sups = [...ACC.entries()].filter(([, x]) => x.estado === 'aprobado' && x.rol === 'Supervisor').sort((p, q) => (p[1].aprobadoT || p[1].t || 0) - (q[1].aprobadoT || q[1].t || 0));
+      if (sups.length && sups[0][0] === DISP) accSet(DISP, { ...a, rol:'Lider' });
+    }
     accPrev = est;
     if (accListo){ if (est === 'aprobado' && a.rol !== 'Visualizador' && !accAprobadoVer && !turno && modal.hidden) abrirTurno(true); }
     render(); renderAcceso();
@@ -1534,14 +1542,14 @@ function renderAcceso(){
       <div class="campo"><span>¿Para qué lo usarás?</span><div class="seg" id="acQ"><button data-q="Operador" class="${qu === 'Operador' ? 'on' : ''}">Registrar pernos</button><button data-q="Visualizador" class="${qu === 'Visualizador' ? 'on' : ''}">Solo ver reportes</button></div></div>
       <div class="campo" id="acLW" ${qu === 'Visualizador' ? 'hidden' : ''}><span>Lado que te toca (el supervisor lo confirma)</span><div class="seg" id="acL">${LADOS.map(l => `<button data-l="${esc(l)}" class="${l === lp ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>
     </div>
-    ${sinSup ? `<div class="acc-maestro"><span><b>Todavía no hay teléfono maestro.</b> Si este es el teléfono del supervisor, configúralo como maestro: podrá aprobar a los demás.</span><button class="acc-btn sec" id="acMaestro">Configurar como teléfono maestro</button></div>` : ''}
+    ${sinSup ? `<div class="acc-maestro"><span><b>Todavía no hay teléfono maestro.</b> Si este es el teléfono del líder de la mantención, configúralo como maestro: podrá aprobar a los demás.</span><button class="acc-btn sec" id="acMaestro">Configurar como teléfono maestro</button></div>` : ''}
     <div style="flex:1"></div>
     <button class="acc-btn" id="acPedir">Pedir acceso</button></div>`;
   box.querySelectorAll('#acL button').forEach(b => b.onclick = () => { lp = b.dataset.l; box.querySelectorAll('#acL button').forEach(x => x.classList.toggle('on', x === b)); });
   box.querySelectorAll('#acQ button').forEach(b => b.onclick = () => { qu = b.dataset.q; box.querySelectorAll('#acQ button').forEach(x => x.classList.toggle('on', x === b)); $('#acLW').hidden = qu === 'Visualizador'; });
   const datos = () => { const n = $('#acN').value.trim(); if (!n){ toast('Escribe tu nombre'); $('#acN').focus(); return null; } return { nombre:n, grupo:$('#acG').value.trim(), ladoPedido:qu === 'Visualizador' ? '' : lp, quiere:qu }; };
   $('#acPedir').onclick = () => { const d = datos(); if (!d) return; accSet(DISP, { ...d, estado:'pendiente', codigo:String(Math.floor(1000 + Math.random() * 9000)), t:Date.now() }); };
-  const m = $('#acMaestro'); if (m) m.onclick = () => { const d = datos(); if (!d) return; confirmar('¿Este es el teléfono del supervisor?', `${d.nombre} queda como teléfono maestro: aprueba y quita accesos, y puede corregir todos los registros.`, 'Sí, es el maestro', () => { accPrev = 'pendiente'; accSet(DISP, { ...d, estado:'aprobado', rol:'Supervisor', lado:d.ladoPedido || LADOS[0], aprobadoPor:d.nombre + ' (maestro)', aprobadoT:Date.now(), t:Date.now() }); accAprobadoVer = true; }); };
+  const m = $('#acMaestro'); if (m) m.onclick = () => { const d = datos(); if (!d) return; confirmar('¿Este es el teléfono del líder?', `${d.nombre} queda como Líder (teléfono maestro): nombra supervisores, abre y cierra mantenciones, aprueba accesos y corrige todo.`, 'Sí, es el maestro', () => { accPrev = 'pendiente'; accSet(DISP, { ...d, estado:'aprobado', rol:'Lider', lado:d.ladoPedido || LADOS[0], aprobadoPor:d.nombre + ' (maestro)', aprobadoT:Date.now(), t:Date.now() }); accAprobadoVer = true; }); };
 }
 $('#soloPedir').onclick = () => toast('Para registrar, pide al supervisor que cambie tu permiso a Operador.');
 function ladoOcupadoPor(lado){
@@ -1570,7 +1578,7 @@ function renderAccesos(){
   const todos = [...ACC.entries()].map(([id, a]) => ({ id, ...a }));
   const pend = todos.filter(a => a.estado === 'pendiente').sort((a, b) => a.t - b.t);
   const camb = todos.filter(a => a.estado === 'aprobado' && a.cambio);
-  const apr = todos.filter(a => a.estado === 'aprobado').sort((a, b) => (b.id === DISP) - (a.id === DISP) || (a.rol === 'Supervisor') - (b.rol === 'Supervisor') || String(a.nombre).localeCompare(b.nombre));
+  const apr = todos.filter(a => a.estado === 'aprobado').sort((a, b) => (b.id === DISP) - (a.id === DISP) || ((b.rol === 'Lider') * 2 + (b.rol === 'Supervisor')) - ((a.rol === 'Lider') * 2 + (a.rol === 'Supervisor')) || String(a.nombre).localeCompare(b.nombre));
   box.innerHTML = `<div class="ac-h"><h2>Solicitudes nuevas</h2>${pend.length + camb.length ? `<span class="pill" style="background:var(--naranjo);color:#fff;font-size:13px">${pend.length + camb.length}</span>` : ''}</div>
     ${pend.length + camb.length ? '' : '<div class="ac-vacio">No hay solicitudes. Cuando alguien pida acceso aparecerá aquí con su código.</div>'}
     ${pend.map(a => `<div class="ac-sol"><div class="ac-top"><div><b>${esc(a.nombre)}${a.grupo ? ' · ' + esc(a.grupo) : ''}</b><small>${a.quiere === 'Visualizador' ? 'Pidió solo ver' : 'Pidió lado ' + esc(a.ladoPedido)} · ${hace(a.t)}</small></div><span class="ac-code">${esc(a.codigo)}</span></div>
@@ -1579,26 +1587,34 @@ function renderAccesos(){
       <div class="ac-dos"><button class="rech" data-nocamb="${a.id}">No</button><button class="apr" data-apr="${a.id}">Revisar</button></div></div>`).join('')}
     <div class="ac-h" style="margin-top:8px"><h2>Teléfonos con acceso</h2></div>
     <div class="ac-lista">${apr.map(a => { const u = ultimoUso(a.id), on = u && Date.now() - u < 15 * 60000, yo = a.id === DISP;
-      const otrosSup = apr.filter(x => x.id !== DISP && x.rol === 'Supervisor').length;
-      return `<div class="ac-fila"><span class="dot${on ? ' on' : ''}" aria-hidden="true"></span><div><b>${esc(a.nombre)}${yo ? ' (este teléfono)' : ''}</b><small>${ROLES[a.rol] || 'Operador'}${a.rol === 'Visualizador' ? '' : ' · ' + esc(a.lado || 'sin lado')} · ${on ? 'registrando ahora' : u ? 'último uso ' + hace(u) : 'sin registros aún'}</small></div>${yo ? (otrosSup ? '<button class="q" id="acDejar">Dejar de ser supervisor</button>' : '') : `<button data-apr="${a.id}">Editar</button><button class="q" data-quitar="${a.id}">Quitar</button>`}</div>`; }).join('')}</div>
-    ${apr.filter(x => x.rol === 'Supervisor').length < 2 ? '<div class="ac-vacio" style="margin-top:10px"><b>Recomendado: tener 2 supervisores.</b> Si este teléfono se pierde o se borran sus datos, otro supervisor puede seguir aprobando. Aprueba a alguien con rol Supervisor (o edita uno existente).</div>' : ''}
+      const otrosLid = apr.filter(x => x.id !== DISP && x.rol === 'Lider').length;
+      const dejar = !yo ? '' : a.rol === 'Lider' ? (otrosLid ? '<button class="q" id="acDejar" data-a="Supervisor">Dejar de ser líder</button>' : '') : a.rol === 'Supervisor' ? '<button class="q" id="acDejar" data-a="Visualizador">Dejar de ser supervisor</button>' : '';
+      return `<div class="ac-fila"><span class="dot${on ? ' on' : ''}" aria-hidden="true"></span><div><b>${esc(a.nombre)}${yo ? ' (este teléfono)' : ''}</b><small>${ROLES[a.rol] || 'Operador'}${a.rol === 'Visualizador' ? '' : ' · ' + esc(a.lado || 'sin lado')} · ${on ? 'registrando ahora' : u ? 'último uso ' + hace(u) : 'sin registros aún'}</small></div>${yo ? dejar : puedeGestionar(a) ? `<button data-apr="${a.id}">Editar</button><button class="q" data-quitar="${a.id}">Quitar</button>` : ''}</div>`; }).join('')}</div>
+    ${esLider() && nLideres() < 2 ? '<div class="ac-vacio" style="margin-top:10px"><b>Recomendado: tener 2 líderes.</b> Si este teléfono se pierde o se borran sus datos, el otro líder sigue a cargo. Edita a alguien de confianza y dale el rol Líder.</div>' : ''}
+    <div class="ac-vacio" style="margin-top:10px;font-size:13.5px"><b>Niveles:</b> Solo ver: avance y reportes · Operador: registra en su lado y corrige lo suyo · Supervisor: además corrige todo y aprueba o quita Operadores y Solo ver · Líder: además nombra Supervisores y Líderes y abre o cierra mantenciones (máximo 2 líderes).</div>
     <p class="muted" style="font-size:13px;margin:4px 2px 0">Cada teléfono queda identificado. Los registros de quien pierde el acceso se mantienen en el reporte.</p>`;
   box.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => hojaAprobar(b.dataset.apr));
-  const dj = $('#acDejar'); if (dj) dj.onclick = () => confirmar('¿Dejar de ser supervisor?', 'Este teléfono pasa a Solo ver: ya no podrá aprobar accesos ni corregir registros. Otro supervisor puede devolverte el rol cuando quiera.', 'Sí, dejar el rol', () => { const a = miAcc(); accSet(DISP, { ...a, rol:'Visualizador', lado:null }); irA('pernos'); toast('Este teléfono ahora es Solo ver'); });
+  const dj = $('#acDejar'); if (dj) dj.onclick = () => { const nuevo = dj.dataset.a, esL = miAcc().rol === 'Lider';
+    confirmar(esL ? '¿Dejar de ser líder?' : '¿Dejar de ser supervisor?', esL ? 'Este teléfono pasa a Supervisor. El otro líder queda a cargo de supervisores y mantenciones.' : 'Este teléfono pasa a Solo ver: ya no podrá aprobar accesos ni corregir registros. Un líder puede devolverte el rol.', 'Sí, dejar el rol', () => { const a = miAcc(); accSet(DISP, { ...a, rol:nuevo, lado:nuevo === 'Visualizador' ? null : a.lado }); if (nuevo === 'Visualizador') irA('pernos'); toast('Este teléfono ahora es ' + ROLES[nuevo]); }); };
   box.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => { const a = ACC.get(b.dataset.rech); confirmar('¿Rechazar la solicitud?', `${a.nombre} no podrá registrar. Puede volver a pedirlo.`, 'Sí, rechazar', () => accSet(b.dataset.rech, { ...a, estado:'rechazado' })); });
   box.querySelectorAll('[data-nocamb]').forEach(b => b.onclick = () => { const a = { ...ACC.get(b.dataset.nocamb) }; delete a.cambio; accSet(b.dataset.nocamb, a); });
-  box.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { const id = b.dataset.quitar, a = ACC.get(id), n = recs.filter(r => r.disp === id && r.fecha === hoyISO()).length;
+  box.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { const id = b.dataset.quitar, a = ACC.get(id); if (!a || !puedeGestionar(a)) return; const n = recs.filter(r => r.disp === id && r.fecha === hoyISO()).length;
     confirmar(`¿Quitar el acceso de ${a.nombre}?`, `Su teléfono deja de poder registrar y queda en solo mirar. ${n ? `Sus ${n} registro(s) de hoy se mantienen en el reporte.` : 'Sus registros se mantienen en el reporte.'} Si tiene un perno en curso, se anula.`, 'Sí, quitar acceso', () => { const x = { ...a, estado:'revocado' }; delete x.cambio; accSet(id, x); toast('Acceso quitado'); }); });
 }
+function rolesPermitidos(a){
+  if (!esLider()) return ['Operador', 'Visualizador'];
+  const r = ['Operador', 'Supervisor']; if (a.rol === 'Lider' || nLideres() < 2) r.push('Lider'); r.push('Visualizador'); return r;
+}
 function hojaAprobar(id){
-  const a = ACC.get(id); if (!a) return;
+  const a = ACC.get(id); if (!a || !puedeGestionar(a)) return;
   const pend = a.estado === 'pendiente';
   let lado = (a.cambio && a.cambio.lado) || a.lado || a.ladoPedido || LADOS[0], rol = a.rol || (a.quiere === 'Visualizador' ? 'Visualizador' : 'Operador');
+  if (!rolesPermitidos(a).includes(rol)) rol = 'Operador';
   const otros = l => [...ACC.entries()].filter(([k, x]) => k !== id && x.estado === 'aprobado' && x.rol === 'Operador' && x.lado === l).map(([, x]) => x.nombre);
   abrir(`<h3>${pend ? 'Aprobar a ' : 'Acceso de '}${esc(a.nombre)}</h3><div class="sub">${a.grupo ? 'Grupo ' + esc(a.grupo) + ' · ' : ''}${pend ? (a.quiere === 'Visualizador' ? 'pidió solo ver' : 'pidió lado ' + esc(a.ladoPedido)) : a.cambio ? 'pide lado ' + esc(a.cambio.lado) : 'hoy tiene ' + esc(a.lado || 'sin lado')}</div>
     ${pend ? `<div style="background:#F4F5F3;border-radius:16px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="ac-code" style="font-size:30px">${esc(a.codigo)}</span><span style="font-size:14.5px;line-height:1.4"><b>¿Su teléfono muestra este código?</b> Así sabes que es él y no otra persona.</span></div>` : ''}
     <div class="campo full" id="apLW" style="margin-bottom:10px"><span>Lado que registra</span><div class="seg" id="apL">${LADOS.map(l => `<button data-l="${esc(l)}" class="${l === lado ? 'on' : ''}">${esc(l)}</button>`).join('')}</div><small id="apAviso" style="display:block;margin-top:6px;border-radius:10px;padding:8px 10px;font-size:13px"></small></div>
-    <div class="campo full"><span>Rol</span><div class="seg" id="apR">${Object.entries(ROLES).map(([k, v]) => `<button data-r="${k}" class="${rol === k ? 'on' : ''}">${v}</button>`).join('')}</div><small style="display:block;margin-top:6px;color:var(--gris);font-size:12.5px">Solo ver: revisa avance, reportes e historial, sin registrar.</small></div>
+    <div class="campo full"><span>Rol</span><div class="seg" id="apR">${rolesPermitidos(a).map(k => `<button data-r="${k}" class="${rol === k ? 'on' : ''}">${ROLES[k]}</button>`).join('')}</div><small style="display:block;margin-top:6px;color:var(--gris);font-size:12.5px">${esLider() ? 'Solo ver: avance y reportes. Supervisor: corrige todo y aprueba Operadores. Líder: todo, máximo 2.' : 'Solo ver: revisa avance, reportes e historial, sin registrar. Supervisores y Líderes los nombra el Líder.'}</small></div>
     <div class="pie-hoja"><button class="btn" data-x>Volver</button><button class="btn pri" id="apOk" style="background:var(--verde);border-color:var(--verde)">${pend ? 'Aprobar acceso' : 'Guardar'}</button></div>`);
   const aviso = () => { const o = otros(lado), el = $('#apAviso'); if (o.length){ el.style.background = '#FFF6E5'; el.style.color = '#8A3D00'; el.textContent = `${lado} ya la tiene ${o.join(', ')}. Si apruebas, la app avisará cuando registren el mismo lado en el turno.`; } else { el.style.background = '#E7F4EC'; el.style.color = '#14532D'; el.textContent = `${lado} está libre.`; } };
   aviso();
