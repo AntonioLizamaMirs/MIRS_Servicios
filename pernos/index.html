@@ -148,9 +148,16 @@ body.det .reloj-c .estado{background:var(--rojo);color:#fff}
 .tabbar button{position:relative}
 .ac-sol{background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;border:2px solid #F5B27A}
 .ac-sol .ac-top{display:flex;align-items:center;gap:12px}.ac-sol .ac-top div{flex:1;min-width:0}
-.ac-sol b{display:block;font-size:17px}.ac-sol small{font-size:13.5px;color:#4A4F52}
+.ac-sol b{display:block;font-size:17px}.ac-sol small b{display:inline;font-size:inherit}.ac-sol small{font-size:13.5px;color:#4A4F52}
 .ac-code{font-size:24px;font-weight:800;letter-spacing:.12em;background:#1F2326;color:#fff;padding:6px 10px;border-radius:10px;flex:none}
 .ac-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ac-tres{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
+.ac-tres button{min-height:50px;border-radius:12px;font-weight:800;font-size:15px;border:1.5px solid #C9CDC8;background:#fff}
+.ac-tres .rech{color:#B3261E}.ac-tres .apr{background:var(--verde);border-color:var(--verde);color:#fff}.ac-tres .apr:disabled{opacity:.45}
+.seg.seg-v{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:transparent;padding:0}
+.seg.seg-v button{border:1.5px solid #C9CDC8;background:#fff;border-radius:12px;padding:10px 8px;min-height:58px;text-align:left;font-weight:800;font-size:15px;line-height:1.2}
+.seg.seg-v button small{display:block;font-weight:500;font-size:12px;color:var(--gris);margin-top:3px}
+.seg.seg-v button.on{border:2px solid var(--naranjo);background:#FFF4EC;color:#8A3D00}
 .ac-dos button{min-height:50px;border-radius:12px;font-weight:800;font-size:15.5px;border:1.5px solid #C9CDC8;background:#fff}
 .ac-dos .rech{color:#B3261E}.ac-dos .apr{background:var(--verde);border-color:var(--verde);color:#fff}
 .ac-lista{background:#fff;border-radius:18px;padding:4px 14px}
@@ -713,7 +720,7 @@ function abrirTurno(primera){
   const ma = miAcc();
   if (ctrl() && ma && ma.estado === 'aprobado'){
     if (!$('#tuO').value) $('#tuO').value = ma.nombre || ''; if (!$('#tuG').value) $('#tuG').value = ma.grupo || '';
-    if (!esSup() && ma.lado){ tl = ma.lado; hoja.querySelectorAll('#tuL button').forEach(b => { b.classList.toggle('on', b.dataset.l === tl); b.disabled = b.dataset.l !== tl; }); const sm = hoja.querySelector('#tuL').parentNode.querySelector('small'); if (sm) sm.textContent = 'Lado asignado por el supervisor.'; }
+    if (false && ma.lado){ tl = ma.lado; hoja.querySelectorAll('#tuL button').forEach(b => { b.classList.toggle('on', b.dataset.l === tl); b.disabled = b.dataset.l !== tl; }); const sm = hoja.querySelector('#tuL').parentNode.querySelector('small'); if (sm) sm.textContent = 'Lado asignado por el supervisor.'; }
   }
   $('#tuOk').onclick = () => {
     const g = Math.max(1, parseInt($('#tuGi').value, 10) || 1);
@@ -1486,7 +1493,7 @@ function iniciarAccesos(){
       if (cronoAbierto) cerrarCrono();
       toast(est === 'revocado' ? 'El supervisor quitó el acceso de este teléfono' : 'Este teléfono ya no puede registrar');
     }
-    if (est === 'aprobado' && turno && !esSup() && a.rol !== 'Visualizador' && a.lado && turno.lado !== a.lado && !act){ turno.lado = a.lado; guardar(); toast('Lado asignado: ' + a.lado); }
+    if (false){ turno.lado = a.lado; guardar(); toast('Lado asignado: ' + a.lado); }
     if (accListo && !artDb.supabase && est === 'aprobado' && a.rol === 'Supervisor' && !nLideres()){
       const sups = [...ACC.entries()].filter(([, x]) => x.estado === 'aprobado' && x.rol === 'Supervisor').sort((p, q) => (p[1].aprobadoT || p[1].t || 0) - (q[1].aprobadoT || q[1].t || 0));
       if (sups.length && sups[0][0] === DISP) accSet(DISP, { ...a, rol:'Lider' });
@@ -1498,7 +1505,7 @@ function iniciarAccesos(){
 }
 function pintarAccesoUI(){
   const ban = $('#soloBanner'); if (ban) ban.hidden = !(ctrl() && puedeVer() && !puedeReg());
-  const tab = $('#tabAcc'); if (tab){ tab.hidden = !esSup(); const n = [...ACC.values()].filter(a => a.estado === 'pendiente' || (a.estado === 'aprobado' && a.cambio)).length; const bd = $('#accBadge'); bd.hidden = !n; bd.textContent = n; }
+  const tab = $('#tabAcc'); if (tab){ tab.hidden = !esSup(); const n = [...ACC.values()].filter(a => a.estado === 'pendiente' && puedeAprobarPedido(a)).length; const bd = $('#accBadge'); bd.hidden = !n; bd.textContent = n; }
   if (vista === 'accesos' && !esSup()) irA('pernos');
   const vis = ctrl() && (accAprobadoVer || !puedeVer());
   const ov = $('#acceso'); if (ov.hidden === vis){ ov.hidden = !vis; if (vis) renderAcceso(); }
@@ -1507,51 +1514,81 @@ function pintarAccesoUI(){
 }
 function avisoSolo(){ toast('Este teléfono está en solo lectura. Pide acceso al supervisor.'); }
 function cabAcc(sub){ return `<div class="acc-cab"><span class="logo"><img src="${LOGO}" alt="MIRS"></span><div><b>Control de pernos</b><small>${esc(sub || CONFIG.equipo)}</small></div></div>`; }
+const TURNOS_P = ['Día', 'Noche'];
+const turnoTxt = t => t === 'Transversal' ? 'transversal (ambos turnos)' : 'turno ' + esc(t);
+const ROL_PIDE = [['Operador', 'Operador', 'Registra pernos'], ['Supervisor', 'Supervisor', 'Registra, corrige y aprueba operadores'], ['Lider', 'Líder', 'A cargo de la mantención'], ['Visualizador', 'Solo ver', 'Avance y reportes']];
+function segHtml(id, opts, sel){ return `<div class="seg seg-${opts.length > 2 ? 'v' : 'h'}" id="${id}">${opts.map(([v, t, d]) => `<button data-v="${esc(v)}" class="${v === sel ? 'on' : ''}">${esc(t)}${d ? `<small>${esc(d)}</small>` : ''}</button>`).join('')}</div>`; }
+function segOn(box, id, fn){ box.querySelectorAll('#' + id + ' button').forEach(b => b.onclick = () => { box.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v); }); }
 function renderAcceso(){
   const ov = $('#acceso'); if (!ov || ov.hidden) return;
   const a = miAcc(), box = $('#accIn');
+  // ---- aprobado: listo para configurar el registro
   if (accAprobadoVer && a && a.estado === 'aprobado'){
+    const ver = a.rol === 'Visualizador';
     box.innerHTML = cabAcc() + `<div class="acc-cu"><div class="acc-ok"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-      <h1 style="text-align:center">Acceso aprobado</h1><p style="text-align:center">Este teléfono ya puede registrar pernos.<br>No te lo volverá a pedir.</p>
-      <div class="acc-filas"><div>${ROLES[a.rol] || 'Operador'}<b>${esc(a.nombre)}${a.grupo ? ' · ' + esc(a.grupo) : ''}</b></div>${a.rol === 'Visualizador' ? '<div>Permiso<b>Ver avance, reportes e historial</b></div>' : `<div>Lado asignado<b>${esc(a.lado || '—')}</b></div>`}<div>Aprobó<b>${esc(a.aprobadoPor || '—')}${a.aprobadoT ? ' · ' + hora(a.aprobadoT) : ''}</b></div></div>
-      <div style="flex:1"></div><button class="acc-btn" id="accGo">${a.rol === 'Visualizador' ? 'Ver el avance' : 'Comenzar turno'}</button></div>`;
+      <h1 style="text-align:center">${a.aprobadoPor && /maestro/.test(a.aprobadoPor) ? 'Líder registrado' : 'Acceso aprobado'}</h1><p style="text-align:center">${ver ? 'Este teléfono puede ver el avance, los reportes y el historial.' : 'Ahora configura el registro: sector, lado, giro y dónde parte la secuencia.'}<br>No te lo volverá a pedir.</p>
+      <div class="acc-filas"><div>Nombre<b>${esc(a.nombre)}</b></div><div>Rol<b>${esc(ROLES[a.rol] || 'Operador')}</b></div>${a.turnoP ? `<div>Turno<b>${a.turnoP === 'Transversal' ? 'Transversal (Día y Noche)' : esc(a.turnoP)}</b></div>` : ''}<div>Aprobó<b>${esc(a.aprobadoPor || '—')}${a.aprobadoT ? ' · ' + hora(a.aprobadoT) : ''}</b></div>
+      ${a.quiere && a.quiere !== a.rol ? `<div>Pediste<b>${esc(ROLES[a.quiere] || a.quiere)} (se aprobó como ${esc(ROLES[a.rol])})</b></div>` : ''}</div>
+      <div style="flex:1"></div><button class="acc-btn" id="accGo">${ver ? 'Ver el avance' : 'Configurar registro'}</button></div>`;
     $('#accGo').onclick = () => {
       accAprobadoVer = false;
-      if (a.rol === 'Visualizador'){ $('#acceso').hidden = true; irA('historial'); return; }
-      if (turno){ turno.operador = a.nombre; turno.grupo = a.grupo || turno.grupo; if (a.lado) turno.lado = a.lado; guardar(); }
-      $('#acceso').hidden = true; render(); if (!turno) abrirTurno(true);
+      if (ver){ $('#acceso').hidden = true; irA('historial'); return; }
+      if (turno){ turno.operador = a.nombre; guardar(); }
+      $('#acceso').hidden = true; render(); abrirTurno(!turno);
     };
     return;
   }
+  // ---- solicitud enviada
   if (a && a.estado === 'pendiente'){
-    box.innerHTML = cabAcc() + `<div class="acc-cu"><h1 style="text-align:center">Muéstrale este código al supervisor</h1><p style="text-align:center">Él lo verá en su teléfono junto a tu nombre y lo aprobará.</p>
-      <div class="acc-card" style="align-items:center"><span style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#6B7073">CÓDIGO DE SOLICITUD</span><div class="acc-cod">${String(a.codigo).split('').map(c => `<span>${c}</span>`).join('')}</div><div style="text-align:center"><b style="font-size:17px">${esc(a.nombre)}${a.grupo ? ' · ' + esc(a.grupo) : ''}</b><br><span style="font-size:14px;color:#4A4F52">${a.quiere === 'Visualizador' ? 'Pidió solo ver' : 'Pidió lado ' + esc(a.ladoPedido)}</span></div></div>
-      <div class="acc-espera"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Esperando aprobación…</b><small>Se abre sola cuando el supervisor apruebe</small></div></div>
+    box.innerHTML = cabAcc() + `<div class="acc-cu"><h1 style="text-align:center">Muéstrale este código a quien aprueba</h1><p style="text-align:center">${a.quiere === 'Lider' || a.quiere === 'Supervisor' ? 'El Líder' : 'El Líder o un Supervisor'} lo verá en su teléfono junto a tu nombre y lo aprobará.</p>
+      <div class="acc-card" style="align-items:center"><span style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#6B7073">CÓDIGO DE SOLICITUD</span><div class="acc-cod">${String(a.codigo).split('').map(c => `<span>${c}</span>`).join('')}</div><div style="text-align:center"><b style="font-size:17px">${esc(a.nombre)}</b><br><span style="font-size:14px;color:#4A4F52">Pidió rol ${esc(ROLES[a.quiere] || 'Operador')}${a.turnoP ? ' · ' + turnoTxt(a.turnoP) : ''}</span></div></div>
+      <div class="acc-espera"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Esperando aprobación…</b><small>Se abre sola cuando te aprueben</small></div></div>
       <div style="flex:1"></div><button class="acc-link rojo" id="accCancel">Cancelar solicitud</button></div>`;
     $('#accCancel').onclick = () => accDel(DISP);
     return;
   }
-  const previo = a && (a.estado === 'revocado' || a.estado === 'rechazado') ? a : null, sinSup = artDb && artDb.hayMaestro ? hayMaestroSrv === false : !haySup();
-  let lp = (previo && previo.ladoPedido) || (turno && turno.lado) || LADOS[0], qu = (previo && previo.quiere) || 'Operador';
+  const sinLider = artDb && artDb.hayMaestro ? hayMaestroSrv === false : !haySup();
+  const previo = a && (a.estado === 'revocado' || a.estado === 'rechazado') ? a : null;
+  let tp = (previo && previo.turnoP) || turnoAuto(), qu = (previo && previo.quiere) || 'Operador';
+  // ---- configuración inicial: la app parte de cero registrando al Líder
+  if (sinLider){
+    box.innerHTML = cabAcc('Configuración inicial') + `<div class="acc-cu">
+      <span class="acc-tag">Paso 1 de 1 · la app parte de cero</span>
+      <h1>Registra al Líder de la mantención</h1><p>Este teléfono queda como <b>teléfono maestro</b>: aprueba a las demás personas, nombra supervisores y abre o cierra mantenciones. Hazlo en el teléfono del Líder.</p>
+      <div class="acc-card">
+        <label class="campo"><span>Nombre del Líder</span><input type="text" id="acN" value="${esc((previo && previo.nombre) || '')}" placeholder="Nombre y apellido" autocomplete="name"></label>
+        <p class="muted" style="margin:0;font-size:13.5px">El Líder es <b>transversal</b>: está a cargo de la mantención en ambos turnos (Día y Noche).</p>
+      </div>
+      <div style="flex:1"></div>
+      <button class="acc-btn" id="acLider">Registrarme como Líder</button></div>`;
+    $('#acLider').onclick = () => {
+      const n = $('#acN').value.trim(); if (!n){ toast('Escribe tu nombre'); $('#acN').focus(); return; }
+      confirmar('¿Registrar a ' + n + ' como Líder?', 'Este teléfono queda como teléfono maestro de la app. Después las demás personas envían su solicitud y tú las apruebas.', 'Sí, registrar', () => {
+        accPrev = 'pendiente'; accAprobadoVer = true;
+        accSet(DISP, { nombre:n, turnoP:'Transversal', quiere:'Lider', estado:'aprobado', rol:'Lider', lado:null, aprobadoPor:n + ' (maestro)', aprobadoT:Date.now(), t:Date.now() });
+      });
+    };
+    return;
+  }
+  // ---- solicitud de acceso
   box.innerHTML = cabAcc() + `<div class="acc-cu">
-    ${previo ? `<div class="acc-alerta">${previo.estado === 'revocado' ? 'El supervisor quitó el acceso de este teléfono.' : 'Tu solicitud anterior fue rechazada.'} Puedes pedirlo de nuevo.</div>` : '<span class="acc-tag">Primera vez en este teléfono</span>'}
-    <h1>Pide acceso</h1><p>Los datos de la mantención solo se ven en teléfonos aprobados. El supervisor aprueba este teléfono una sola vez. No necesitas clave.</p>
+    ${previo ? `<div class="acc-alerta">${previo.estado === 'revocado' ? 'Se quitó el acceso de este teléfono.' : 'Tu solicitud anterior fue rechazada.'} Puedes pedirlo de nuevo.</div>` : '<span class="acc-tag">Primera vez en este teléfono</span>'}
+    <h1>Solicita tu acceso</h1><p>Los datos de la mantención solo se ven en teléfonos aprobados. No necesitas clave.</p>
     <div class="acc-card">
-      <label class="campo"><span>Tu nombre</span><input type="text" id="acN" value="${esc((previo && previo.nombre) || (turno && turno.operador) || '')}" placeholder="Nombre y apellido" autocomplete="name"></label>
-      <label class="campo"><span>Grupo</span><input type="text" id="acG" value="${esc((previo && previo.grupo) || (turno && turno.grupo) || '')}" placeholder="Ej: G2" autocomplete="off"></label>
-      <div class="campo"><span>¿Para qué lo usarás?</span><div class="seg" id="acQ"><button data-q="Operador" class="${qu === 'Operador' ? 'on' : ''}">Registrar pernos</button><button data-q="Visualizador" class="${qu === 'Visualizador' ? 'on' : ''}">Solo ver reportes</button></div></div>
-      <div class="campo" id="acLW" ${qu === 'Visualizador' ? 'hidden' : ''}><span>Lado que te toca (el supervisor lo confirma)</span><div class="seg" id="acL">${LADOS.map(l => `<button data-l="${esc(l)}" class="${l === lp ? 'on' : ''}">${esc(l)}</button>`).join('')}</div></div>
+      <label class="campo"><span>Nombre</span><input type="text" id="acN" value="${esc((previo && previo.nombre) || (turno && turno.operador) || '')}" placeholder="Nombre y apellido" autocomplete="name"></label>
+      <div class="campo"><span>Rol que solicitas</span>${segHtml('acR', ROL_PIDE, qu)}</div>
+      <div class="campo" id="acTW" ${qu === 'Lider' ? 'hidden' : ''}><span>Turno</span>${segHtml('acT', TURNOS_P.map(t => [t, t]), tp)}</div>
+      <p class="muted" id="acTL" style="margin:0;font-size:13.5px" ${qu === 'Lider' ? '' : 'hidden'}>El Líder es <b>transversal</b>: a cargo de la mantención en ambos turnos.</p>
     </div>
-    ${sinSup ? `<div class="acc-maestro"><span><b>Todavía no hay teléfono maestro.</b> Si este es el teléfono del líder de la mantención, configúralo como maestro: podrá aprobar a los demás.</span><button class="acc-btn sec" id="acMaestro">Configurar como teléfono maestro</button></div>` : ''}
     <div style="flex:1"></div>
-    <button class="acc-btn" id="acPedir">Pedir acceso</button></div>`;
-  box.querySelectorAll('#acL button').forEach(b => b.onclick = () => { lp = b.dataset.l; box.querySelectorAll('#acL button').forEach(x => x.classList.toggle('on', x === b)); });
-  box.querySelectorAll('#acQ button').forEach(b => b.onclick = () => { qu = b.dataset.q; box.querySelectorAll('#acQ button').forEach(x => x.classList.toggle('on', x === b)); $('#acLW').hidden = qu === 'Visualizador'; });
-  const datos = () => { const n = $('#acN').value.trim(); if (!n){ toast('Escribe tu nombre'); $('#acN').focus(); return null; } return { nombre:n, grupo:$('#acG').value.trim(), ladoPedido:qu === 'Visualizador' ? '' : lp, quiere:qu }; };
-  $('#acPedir').onclick = () => { const d = datos(); if (!d) return; accSet(DISP, { ...d, estado:'pendiente', codigo:String(Math.floor(1000 + Math.random() * 9000)), t:Date.now() }); };
-  const m = $('#acMaestro'); if (m) m.onclick = () => { const d = datos(); if (!d) return; confirmar('¿Este es el teléfono del líder?', `${d.nombre} queda como Líder (teléfono maestro): nombra supervisores, abre y cierra mantenciones, aprueba accesos y corrige todo.`, 'Sí, es el maestro', () => { accPrev = 'pendiente'; accSet(DISP, { ...d, estado:'aprobado', rol:'Lider', lado:d.ladoPedido || LADOS[0], aprobadoPor:d.nombre + ' (maestro)', aprobadoT:Date.now(), t:Date.now() }); accAprobadoVer = true; }); };
+    <button class="acc-btn" id="acPedir">Enviar solicitud</button></div>`;
+  segOn(box, 'acR', v => { qu = v; $('#acTW').hidden = qu === 'Lider'; $('#acTL').hidden = qu !== 'Lider'; }); segOn(box, 'acT', v => tp = v);
+  $('#acPedir').onclick = () => {
+    const n = $('#acN').value.trim(); if (!n){ toast('Escribe tu nombre'); $('#acN').focus(); return; }
+    accSet(DISP, { nombre:n, quiere:qu, turnoP:qu === 'Lider' ? 'Transversal' : tp, estado:'pendiente', codigo:String(Math.floor(1000 + Math.random() * 9000)), t:Date.now() });
+  };
 }
-$('#soloPedir').onclick = () => toast('Para registrar, pide al supervisor que cambie tu permiso a Operador.');
+$('#soloPedir').onclick = () => toast('Para registrar, pide al Líder o a un Supervisor que cambie tu rol a Operador.');
 function ladoOcupadoPor(lado){
   if (!ctrl()) return null;
   const t0 = Date.now() - 90 * 60000;
@@ -1560,69 +1597,70 @@ function ladoOcupadoPor(lado){
   return a && a.estado === 'aprobado' ? { ...a, id:r.disp } : null;
 }
 function hojaOcupado(occ){
-  const sup = esSup();
-  abrir(`<h3>${esc(turno.lado)} ya se está registrando</h3><div class="sub"><b>${esc(occ.nombre)}</b> tiene el lado ${esc(turno.lado)} en este turno (${esc(turno.turno)} ${esc(fechaTxt(turno.fecha).slice(0,5))}). Para que no se dupliquen registros, solo un teléfono por lado.</div>
-    <div class="mas-lista">${sup ? '<button data-a="igual"><span class="ic2">⚠</span><span>Registrar igual<small>Como supervisor puedes hacerlo</small></span></button>' : '<button data-a="pedir"><span class="ic2">↗</span><span>Pedir al supervisor que me lo asigne<small>Le llega en su panel de accesos</small></span></button>'}
+  const otro = LADOS.find(l => l !== turno.lado), sup = esSup();
+  abrir(`<h3>${esc(turno.lado)} ya se está registrando</h3><div class="sub"><b>${esc(occ.nombre)}</b> registra el lado ${esc(turno.lado)} en este turno (${esc(turno.turno)} ${esc(fechaTxt(turno.fecha).slice(0,5))}). Para que no se dupliquen registros, un teléfono por lado.</div>
+    <div class="mas-lista">${otro ? `<button data-a="otro"><span class="ic2">⇄</span><span>Cambiarme a ${esc(otro)}<small>Si ese es el lado que te toca</small></span></button>` : ''}
+    ${sup ? '<button data-a="igual"><span class="ic2">⚠</span><span>Registrar igual<small>Como supervisor puedes hacerlo</small></span></button>' : ''}
     <button data-a="mirar"><span class="ic2">☰</span><span>Volver al mapa<small>Sin registrar nada</small></span></button></div>
     <div class="pie-hoja"><span></span><button class="btn" data-x>Cerrar</button></div>`);
   hoja.querySelector('[data-x]').onclick = cerrar;
   hoja.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; cerrar();
     if (a === 'igual') iniciar(true);
-    else if (a === 'pedir'){ const m = miAcc(); accSet(DISP, { ...m, cambio:{ lado:turno.lado, t:Date.now() } }); if (cronoAbierto) cerrarCrono(); toast('Solicitud enviada al supervisor'); }
+    else if (a === 'otro'){ turno.lado = otro; guardar(); if (cronoAbierto) cerrarCrono(); render(); toast('Ahora registras el lado ' + otro); }
     else if (cronoAbierto) cerrarCrono();
   });
 }
 function ultimoUso(id){ const r = recs.filter(x => x.disp === id).sort((a, b) => b.t_fin - a.t_fin)[0]; return r ? r.t_fin : 0; }
+const puedeAprobarPedido = a => esLider() || (esSup() && !SUPS.includes(a.quiere || 'Operador'));
+function aprobarDirecto(id){
+  const a = ACC.get(id); if (!a) return;
+  const rol = a.quiere || 'Operador';
+  if (rol === 'Lider' && nLideres() >= 2){ toast('Ya hay 2 líderes: apruébalo con otro rol'); hojaAprobar(id); return; }
+  confirmar(`¿Aceptar a ${a.nombre} como ${ROLES[rol]}?`, `Revisa que su teléfono muestre el código ${a.codigo}.`, 'Sí, aceptar', () => { const yo = miAcc(); accSet(id, { ...a, estado:'aprobado', rol, lado:null, turnoP:rol === 'Lider' ? 'Transversal' : a.turnoP, aprobadoPor:yo ? yo.nombre : 'Líder', aprobadoT:Date.now() }); toast('Acceso aprobado'); });
+}
 function renderAccesos(){
   const box = $('#accPanel'); if (!box) return;
   const todos = [...ACC.entries()].map(([id, a]) => ({ id, ...a }));
-  const pend = todos.filter(a => a.estado === 'pendiente').sort((a, b) => a.t - b.t);
-  const camb = todos.filter(a => a.estado === 'aprobado' && a.cambio);
+  const pend = todos.filter(a => a.estado === 'pendiente' && puedeAprobarPedido(a)).sort((a, b) => a.t - b.t);
+  const pendOtros = todos.filter(a => a.estado === 'pendiente' && !puedeAprobarPedido(a)).length;
   const apr = todos.filter(a => a.estado === 'aprobado').sort((a, b) => (b.id === DISP) - (a.id === DISP) || ((b.rol === 'Lider') * 2 + (b.rol === 'Supervisor')) - ((a.rol === 'Lider') * 2 + (a.rol === 'Supervisor')) || String(a.nombre).localeCompare(b.nombre));
-  box.innerHTML = `<div class="ac-h"><h2>Solicitudes nuevas</h2>${pend.length + camb.length ? `<span class="pill" style="background:var(--naranjo);color:#fff;font-size:13px">${pend.length + camb.length}</span>` : ''}</div>
-    ${pend.length + camb.length ? '' : '<div class="ac-vacio">No hay solicitudes. Cuando alguien pida acceso aparecerá aquí con su código.</div>'}
-    ${pend.map(a => `<div class="ac-sol"><div class="ac-top"><div><b>${esc(a.nombre)}${a.grupo ? ' · ' + esc(a.grupo) : ''}</b><small>${a.quiere === 'Visualizador' ? 'Pidió solo ver' : 'Pidió lado ' + esc(a.ladoPedido)} · ${hace(a.t)}</small></div><span class="ac-code">${esc(a.codigo)}</span></div>
-      <div class="ac-dos"><button class="rech" data-rech="${a.id}">Rechazar</button><button class="apr" data-apr="${a.id}">Revisar y aprobar</button></div></div>`).join('')}
-    ${camb.map(a => `<div class="ac-sol"><div class="ac-top"><div><b>${esc(a.nombre)} pide lado ${esc(a.cambio.lado)}</b><small>Hoy tiene ${esc(a.lado || 'sin lado')} · ${hace(a.cambio.t)}</small></div></div>
-      <div class="ac-dos"><button class="rech" data-nocamb="${a.id}">No</button><button class="apr" data-apr="${a.id}">Revisar</button></div></div>`).join('')}
+  box.innerHTML = `<div class="ac-h"><h2>Solicitudes nuevas</h2>${pend.length ? `<span class="pill" style="background:var(--naranjo);color:#fff;font-size:13px">${pend.length}</span>` : ''}</div>
+    ${pend.length ? '' : `<div class="ac-vacio">No hay solicitudes. Cuando alguien pida acceso aparecerá aquí con su código.${pendOtros ? ` (${pendOtros} solicitud${pendOtros > 1 ? 'es' : ''} de Supervisor o Líder: las aprueba el Líder.)` : ''}</div>`}
+    ${pend.map(a => { const lleno = (a.quiere === 'Lider') && nLideres() >= 2; return `<div class="ac-sol"><div class="ac-top"><div><b>${esc(a.nombre)}</b><small>Pide rol <b>${esc(ROLES[a.quiere] || 'Operador')}</b>${a.turnoP ? ' · ' + turnoTxt(a.turnoP) : ''} · ${hace(a.t)}</small></div><span class="ac-code">${esc(a.codigo)}</span></div>
+      <div class="ac-tres"><button class="rech" data-rech="${a.id}">Rechazar</button><button data-apr="${a.id}">Cambiar rol</button><button class="apr" data-ok="${a.id}" ${lleno ? 'disabled title="Ya hay 2 líderes"' : ''}>Aceptar</button></div></div>`; }).join('')}
     <div class="ac-h" style="margin-top:8px"><h2>Teléfonos con acceso</h2></div>
     <div class="ac-lista">${apr.map(a => { const u = ultimoUso(a.id), on = u && Date.now() - u < 15 * 60000, yo = a.id === DISP;
       const otrosLid = apr.filter(x => x.id !== DISP && x.rol === 'Lider').length;
       const dejar = !yo ? '' : a.rol === 'Lider' ? (otrosLid ? '<button class="q" id="acDejar" data-a="Supervisor">Dejar de ser líder</button>' : '') : a.rol === 'Supervisor' ? '<button class="q" id="acDejar" data-a="Visualizador">Dejar de ser supervisor</button>' : '';
-      return `<div class="ac-fila"><span class="dot${on ? ' on' : ''}" aria-hidden="true"></span><div><b>${esc(a.nombre)}${yo ? ' (este teléfono)' : ''}</b><small>${ROLES[a.rol] || 'Operador'}${a.rol === 'Visualizador' ? '' : ' · ' + esc(a.lado || 'sin lado')} · ${on ? 'registrando ahora' : u ? 'último uso ' + hace(u) : 'sin registros aún'}</small></div>${yo ? dejar : puedeGestionar(a) ? `<button data-apr="${a.id}">Editar</button><button class="q" data-quitar="${a.id}">Quitar</button>` : ''}</div>`; }).join('')}</div>
-    ${esLider() && nLideres() < 2 ? '<div class="ac-vacio" style="margin-top:10px"><b>Recomendado: tener 2 líderes.</b> Si este teléfono se pierde o se borran sus datos, el otro líder sigue a cargo. Edita a alguien de confianza y dale el rol Líder.</div>' : ''}
-    <div class="ac-vacio" style="margin-top:10px;font-size:13.5px"><b>Niveles:</b> Solo ver: avance y reportes · Operador: registra en su lado y corrige lo suyo · Supervisor: además corrige todo y aprueba o quita Operadores y Solo ver · Líder: además nombra Supervisores y Líderes y abre o cierra mantenciones (máximo 2 líderes).</div>
-    <p class="muted" style="font-size:13px;margin:4px 2px 0">Cada teléfono queda identificado. Los registros de quien pierde el acceso se mantienen en el reporte.</p>`;
+      return `<div class="ac-fila"><span class="dot${on ? ' on' : ''}" aria-hidden="true"></span><div><b>${esc(a.nombre)}${yo ? ' (este teléfono)' : ''}</b><small>${esc(ROLES[a.rol] || 'Operador')}${a.turnoP ? ' · ' + turnoTxt(a.turnoP) : ''} · ${on ? 'registrando ahora' : u ? 'último uso ' + hace(u) : 'sin registros aún'}</small></div>${yo ? dejar : puedeGestionar(a) ? `<button data-apr="${a.id}">Cambiar rol</button><button class="q" data-quitar="${a.id}">Quitar</button>` : ''}</div>`; }).join('')}</div>
+    ${esLider() && nLideres() < 2 ? '<div class="ac-vacio" style="margin-top:10px"><b>Recomendado: tener 2 líderes.</b> Si este teléfono se pierde o se borran sus datos, el otro líder sigue a cargo.</div>' : ''}
+    <div class="ac-vacio" style="margin-top:10px;font-size:13.5px"><b>Niveles:</b> Solo ver: avance y reportes · Operador: registra y corrige lo suyo · Supervisor: además corrige todo y aprueba Operadores y Solo ver · Líder: además aprueba Supervisores y Líderes y abre o cierra mantenciones (máximo 2 líderes).</div>`;
   box.querySelectorAll('[data-apr]').forEach(b => b.onclick = () => hojaAprobar(b.dataset.apr));
+  box.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => aprobarDirecto(b.dataset.ok));
   const dj = $('#acDejar'); if (dj) dj.onclick = () => { const nuevo = dj.dataset.a, esL = miAcc().rol === 'Lider';
-    confirmar(esL ? '¿Dejar de ser líder?' : '¿Dejar de ser supervisor?', esL ? 'Este teléfono pasa a Supervisor. El otro líder queda a cargo de supervisores y mantenciones.' : 'Este teléfono pasa a Solo ver: ya no podrá aprobar accesos ni corregir registros. Un líder puede devolverte el rol.', 'Sí, dejar el rol', () => { const a = miAcc(); accSet(DISP, { ...a, rol:nuevo, lado:nuevo === 'Visualizador' ? null : a.lado }); if (nuevo === 'Visualizador') irA('pernos'); toast('Este teléfono ahora es ' + ROLES[nuevo]); }); };
-  box.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => { const a = ACC.get(b.dataset.rech); confirmar('¿Rechazar la solicitud?', `${a.nombre} no podrá registrar. Puede volver a pedirlo.`, 'Sí, rechazar', () => accSet(b.dataset.rech, { ...a, estado:'rechazado' })); });
-  box.querySelectorAll('[data-nocamb]').forEach(b => b.onclick = () => { const a = { ...ACC.get(b.dataset.nocamb) }; delete a.cambio; accSet(b.dataset.nocamb, a); });
+    confirmar(esL ? '¿Dejar de ser líder?' : '¿Dejar de ser supervisor?', esL ? 'Este teléfono pasa a Supervisor. El otro líder queda a cargo.' : 'Este teléfono pasa a Solo ver: ya no podrá aprobar accesos ni corregir registros.', 'Sí, dejar el rol', () => { const a = miAcc(); accSet(DISP, { ...a, rol:nuevo, lado:null }); if (nuevo === 'Visualizador') irA('pernos'); toast('Este teléfono ahora es ' + ROLES[nuevo]); }); };
+  box.querySelectorAll('[data-rech]').forEach(b => b.onclick = () => { const a = ACC.get(b.dataset.rech); confirmar('¿Rechazar la solicitud?', `${a.nombre} no tendrá acceso. Puede volver a pedirlo.`, 'Sí, rechazar', () => accSet(b.dataset.rech, { ...a, estado:'rechazado' })); });
   box.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { const id = b.dataset.quitar, a = ACC.get(id); if (!a || !puedeGestionar(a)) return; const n = recs.filter(r => r.disp === id && r.fecha === hoyISO()).length;
-    confirmar(`¿Quitar el acceso de ${a.nombre}?`, `Su teléfono deja de poder registrar y queda en solo mirar. ${n ? `Sus ${n} registro(s) de hoy se mantienen en el reporte.` : 'Sus registros se mantienen en el reporte.'} Si tiene un perno en curso, se anula.`, 'Sí, quitar acceso', () => { const x = { ...a, estado:'revocado' }; delete x.cambio; accSet(id, x); toast('Acceso quitado'); }); });
+    confirmar(`¿Quitar el acceso de ${a.nombre}?`, `Su teléfono deja de tener acceso. ${n ? `Sus ${n} registro(s) de hoy se mantienen en el reporte.` : 'Sus registros se mantienen en el reporte.'} Si tiene un perno en curso, se anula.`, 'Sí, quitar acceso', () => { const x = { ...a, estado:'revocado' }; delete x.cambio; accSet(id, x); toast('Acceso quitado'); }); });
 }
 function rolesPermitidos(a){
   if (!esLider()) return ['Operador', 'Visualizador'];
   const r = ['Operador', 'Supervisor']; if (a.rol === 'Lider' || nLideres() < 2) r.push('Lider'); r.push('Visualizador'); return r;
 }
 function hojaAprobar(id){
-  const a = ACC.get(id); if (!a || !puedeGestionar(a)) return;
+  const a = ACC.get(id); if (!a) return;
   const pend = a.estado === 'pendiente';
-  let lado = (a.cambio && a.cambio.lado) || a.lado || a.ladoPedido || LADOS[0], rol = a.rol || (a.quiere === 'Visualizador' ? 'Visualizador' : 'Operador');
-  if (!rolesPermitidos(a).includes(rol)) rol = 'Operador';
-  const otros = l => [...ACC.entries()].filter(([k, x]) => k !== id && x.estado === 'aprobado' && x.rol === 'Operador' && x.lado === l).map(([, x]) => x.nombre);
-  abrir(`<h3>${pend ? 'Aprobar a ' : 'Acceso de '}${esc(a.nombre)}</h3><div class="sub">${a.grupo ? 'Grupo ' + esc(a.grupo) + ' · ' : ''}${pend ? (a.quiere === 'Visualizador' ? 'pidió solo ver' : 'pidió lado ' + esc(a.ladoPedido)) : a.cambio ? 'pide lado ' + esc(a.cambio.lado) : 'hoy tiene ' + esc(a.lado || 'sin lado')}</div>
-    ${pend ? `<div style="background:#F4F5F3;border-radius:16px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="ac-code" style="font-size:30px">${esc(a.codigo)}</span><span style="font-size:14.5px;line-height:1.4"><b>¿Su teléfono muestra este código?</b> Así sabes que es él y no otra persona.</span></div>` : ''}
-    <div class="campo full" id="apLW" style="margin-bottom:10px"><span>Lado que registra</span><div class="seg" id="apL">${LADOS.map(l => `<button data-l="${esc(l)}" class="${l === lado ? 'on' : ''}">${esc(l)}</button>`).join('')}</div><small id="apAviso" style="display:block;margin-top:6px;border-radius:10px;padding:8px 10px;font-size:13px"></small></div>
-    <div class="campo full"><span>Rol</span><div class="seg" id="apR">${rolesPermitidos(a).map(k => `<button data-r="${k}" class="${rol === k ? 'on' : ''}">${ROLES[k]}</button>`).join('')}</div><small style="display:block;margin-top:6px;color:var(--gris);font-size:12.5px">${esLider() ? 'Solo ver: avance y reportes. Supervisor: corrige todo y aprueba Operadores. Líder: todo, máximo 2.' : 'Solo ver: revisa avance, reportes e historial, sin registrar. Supervisores y Líderes los nombra el Líder.'}</small></div>
-    <div class="pie-hoja"><button class="btn" data-x>Volver</button><button class="btn pri" id="apOk" style="background:var(--verde);border-color:var(--verde)">${pend ? 'Aprobar acceso' : 'Guardar'}</button></div>`);
-  const aviso = () => { const o = otros(lado), el = $('#apAviso'); if (o.length){ el.style.background = '#FFF6E5'; el.style.color = '#8A3D00'; el.textContent = `${lado} ya la tiene ${o.join(', ')}. Si apruebas, la app avisará cuando registren el mismo lado en el turno.`; } else { el.style.background = '#E7F4EC'; el.style.color = '#14532D'; el.textContent = `${lado} está libre.`; } };
-  aviso();
-  hoja.querySelectorAll('#apL button').forEach(b => b.onclick = () => { lado = b.dataset.l; hoja.querySelectorAll('#apL button').forEach(x => x.classList.toggle('on', x === b)); aviso(); });
-  const verLado = () => { $('#apLW').hidden = rol === 'Visualizador'; }; verLado();
-  hoja.querySelectorAll('#apR button').forEach(b => b.onclick = () => { rol = b.dataset.r; hoja.querySelectorAll('#apR button').forEach(x => x.classList.toggle('on', x === b)); verLado(); });
+  if (pend ? !puedeAprobarPedido(a) : !puedeGestionar(a)) return;
+  const permit = rolesPermitidos(a);
+  let rol = a.estado === 'aprobado' ? a.rol : (a.quiere || 'Operador'); if (!permit.includes(rol)) rol = permit[0];
+  abrir(`<h3>${pend ? 'Aceptar a ' : 'Rol de '}${esc(a.nombre)}</h3><div class="sub">${pend ? 'Pidió rol ' + esc(ROLES[a.quiere] || 'Operador') : 'Hoy es ' + esc(ROLES[a.rol] || 'Operador')}${a.turnoP ? ' · ' + turnoTxt(a.turnoP) : ''}</div>
+    ${pend ? `<div style="background:#F4F5F3;border-radius:16px;padding:14px;display:flex;align-items:center;gap:14px;margin-bottom:12px"><span class="ac-code" style="font-size:30px">${esc(a.codigo)}</span><span style="font-size:14.5px;line-height:1.4"><b>¿Su teléfono muestra este código?</b> Así sabes que es esa persona.</span></div>` : ''}
+    <div class="campo full"><span>${pend ? 'Aceptar con el rol' : 'Nuevo rol'}</span>${segHtml('apR', permit.map(k => [k, ROLES[k]]), rol)}<small style="display:block;margin-top:6px;color:var(--gris);font-size:12.5px">${esLider() ? 'Líder: máximo 2. Supervisor: corrige todo y aprueba Operadores y Solo ver.' : 'Supervisores y Líderes los aprueba el Líder.'}</small></div>
+    <div class="pie-hoja"><button class="btn" data-x>Volver</button><button class="btn pri" id="apOk" style="background:var(--verde);border-color:var(--verde)"></button></div>`);
+  const pinta = () => { $('#apOk').textContent = pend ? 'Aceptar como ' + ROLES[rol] : 'Guardar'; }; pinta();
+  segOn(hoja, 'apR', v => { rol = v; pinta(); });
   hoja.querySelector('[data-x]').onclick = cerrar;
-  $('#apOk').onclick = () => { const yo = miAcc(), x = { ...a, estado:'aprobado', lado:rol === 'Visualizador' ? null : lado, rol, aprobadoPor:yo ? yo.nombre : 'Supervisor', aprobadoT:Date.now() }; delete x.cambio; accSet(id, x); cerrar(); toast(pend ? 'Acceso aprobado' : 'Cambios guardados'); };
+  $('#apOk').onclick = () => { const yo = miAcc(), x = { ...a, estado:'aprobado', lado:null, rol, turnoP:rol === 'Lider' ? 'Transversal' : (a.turnoP === 'Transversal' ? (a.turnoPrev || '') : a.turnoP), turnoPrev:a.turnoP !== 'Transversal' ? a.turnoP : a.turnoPrev, aprobadoPor:yo ? yo.nombre : 'Líder', aprobadoT:Date.now() }; delete x.cambio; accSet(id, x); cerrar(); toast(pend ? 'Acceso aprobado' : 'Rol cambiado'); };
 }
 async function subirPendientes(silencioso){
   if (!artDb || subiendo) return; subiendo = true;
